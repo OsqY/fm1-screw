@@ -1,0 +1,3 @@
+targets/host/out/
+__pycache__/
+*.pyc

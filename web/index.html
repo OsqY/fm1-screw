@@ -1,0 +1,1323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>SCREW-1 — Houston Purple Tape Guide &amp; WAV Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0b0414;
+    --bg-2: #12061e;
+    --panel: #180a2b;
+    --panel-2: #240d3a;
+    --border: #4b2173;
+    --violet: #b84cff;
+    --magenta: #ff3ed0;
+    --gold: #f2c14e;
+    --mint: #5cf2b8;
+    --red: #ff4769;
+    --text: #e8d8ff;
+    --dim: #9a7ebd;
+    --mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --display: "Syne", "Impact", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 80% 50% at 15% 10%, rgba(184,76,255,.16), transparent 60%),
+      radial-gradient(ellipse 65% 45% at 90% 80%, rgba(255,62,208,.12), transparent 60%),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.018) 0 1px, transparent 1px 3px);
+    z-index: 0;
+  }
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 20px 80px;
+  }
+  a { color: var(--gold); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Top Nav */
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: .04em;
+    color: var(--gold);
+  }
+  .pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    background: var(--gold);
+    color: var(--bg);
+  }
+  .pill.mag { background: var(--magenta); color: #12061e; }
+  .pill.mint { background: var(--mint); color: #12061e; }
+  .pill.vio { background: var(--panel-2); color: var(--violet); border: 1px solid var(--border); }
+  .nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: .82rem;
+  }
+  .nav-links a { color: var(--dim); }
+  .nav-links a:hover { color: var(--gold); }
+
+  /* Hero */
+  .hero {
+    display: grid;
+    grid-template-columns: 1.15fr .85fr;
+    gap: 32px;
+    align-items: center;
+    padding: 44px 0 36px;
+  }
+  @media (max-width: 880px) { .hero { grid-template-columns: 1fr; } }
+  h1 {
+    font-family: var(--display);
+    font-size: clamp(2.4rem, 5.5vw, 4.4rem);
+    line-height: .96;
+    margin: 12px 0 18px;
+    letter-spacing: -.02em;
+    color: var(--text);
+  }
+  h1 span { color: var(--magenta); }
+  h2 {
+    font-family: var(--display);
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    margin: 0 0 10px;
+    color: var(--gold);
+    letter-spacing: -.01em;
+  }
+  h3 {
+    font-family: var(--display);
+    font-size: 1.05rem;
+    margin: 0 0 8px;
+    color: var(--text);
+  }
+  .lead {
+    font-size: .95rem;
+    color: var(--dim);
+    max-width: 58ch;
+    margin-bottom: 22px;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: .8rem;
+    letter-spacing: .04em;
+    padding: 10px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: transform .08s ease, border-color .15s ease, background .15s ease;
+  }
+  .btn:hover { border-color: var(--gold); transform: translateY(-1px); }
+  .btn.primary { background: var(--gold); color: var(--bg); border-color: var(--gold); }
+  .btn.mag { background: var(--magenta); color: var(--bg); border-color: var(--magenta); }
+  .btn.mint { background: var(--mint); color: var(--bg); border-color: var(--mint); }
+  .btn.small { padding: 6px 10px; font-size: .72rem; }
+  .btn.active { border-color: var(--magenta); box-shadow: 0 0 0 2px rgba(255,62,208,.28); }
+
+  /* OLED Deck Frame */
+  .deck-frame {
+    background: linear-gradient(160deg, #240d3a, #12061e);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .oled-wrap {
+    padding: 8px;
+    background: #05010a;
+    border: 2px solid #3c185e;
+    border-radius: 8px;
+  }
+  #oled {
+    width: 240px;
+    height: 240px;
+    display: block;
+    image-rendering: pixelated;
+  }
+  .deck-controls {
+    width: 100%;
+    display: grid;
+    gap: 8px;
+  }
+  .slider-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: .78rem;
+  }
+  input[type="range"] {
+    flex: 1;
+    accent-color: var(--gold);
+    cursor: pointer;
+  }
+
+  /* Sections */
+  section {
+    margin-top: 56px;
+    padding-top: 28px;
+    border-top: 1px solid var(--border);
+  }
+  .sub {
+    color: var(--dim);
+    font-size: .88rem;
+    margin: 0 0 22px;
+    max-width: 72ch;
+  }
+
+  /* Cards */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 900px) {
+    .grid-3, .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 620px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+  }
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background: var(--gold);
+    color: var(--bg);
+    font-weight: 700;
+    font-size: .8rem;
+    margin-bottom: 10px;
+  }
+  code, pre {
+    font-family: var(--mono);
+    background: #0e0419;
+    border: 1px solid #351454;
+    border-radius: 6px;
+  }
+  code { padding: 1px 6px; font-size: .82em; color: var(--gold); }
+  pre {
+    padding: 12px 14px;
+    overflow-x: auto;
+    font-size: .78rem;
+    color: var(--text);
+    margin: 10px 0 0;
+  }
+
+  /* Interactive FM-1 Panel */
+  .panel-layout {
+    display: grid;
+    grid-template-columns: 1.35fr .65fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 920px) { .panel-layout { grid-template-columns: 1fr; } }
+  .fm1-box {
+    background: linear-gradient(170deg, #210c36, #11051d);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    display: grid;
+    gap: 14px;
+  }
+  .enc-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .enc {
+    flex: 1;
+    min-width: 72px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 6px;
+    text-align: center;
+    cursor: pointer;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: .72rem;
+    transition: border-color .15s;
+  }
+  .enc::before {
+    content: "";
+    display: block;
+    width: 26px;
+    height: 26px;
+    margin: 0 auto 6px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #5a2a89, #130620);
+    border: 2px solid var(--gold);
+  }
+  .enc.perf::before { border-color: var(--violet); }
+  .enc:hover, .enc.selected { border-color: var(--gold); }
+  .btn-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+  }
+  @media (max-width: 560px) { .btn-grid { grid-template-columns: repeat(4, 1fr); } }
+  .hw-btn {
+    padding: 8px 4px;
+    background: #140724;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--dim);
+    font-family: var(--mono);
+    font-size: .68rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .hw-btn:hover, .hw-btn.selected { color: var(--bg); background: var(--gold); border-color: var(--gold); }
+  .keys-grid {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 5px;
+  }
+  @media (max-width: 600px) { .keys-grid { grid-template-columns: repeat(6, 1fr); } }
+  .hw-key {
+    padding: 10px 2px;
+    font-size: .64rem;
+    font-family: var(--mono);
+    font-weight: 700;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: #240d3a;
+    color: var(--text);
+    cursor: pointer;
+    text-align: center;
+  }
+  .hw-key.fx { background: #3a0f42; border-color: var(--magenta); color: #ffd6f4; }
+  .hw-key.drum { background: #10322b; border-color: var(--mint); color: #c7ffe9; }
+  .hw-key:hover, .hw-key.selected { outline: 2px solid var(--gold); }
+  .inspector {
+    background: var(--panel);
+    border: 1px solid var(--gold);
+    border-radius: 10px;
+    padding: 18px;
+  }
+  .inspector .label { font-size: .72rem; color: var(--dim); text-transform: uppercase; letter-spacing: .08em; }
+  .inspector h3 { color: var(--gold); font-size: 1.2rem; margin: 4px 0 8px; }
+
+  /* WAV Converter */
+  .dropzone {
+    border: 2px dashed var(--violet);
+    border-radius: 10px;
+    padding: 26px;
+    text-align: center;
+    background: rgba(184,76,255,.06);
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  .dropzone:hover, .dropzone.drag { background: rgba(255,62,208,.12); border-color: var(--magenta); }
+  #labWave {
+    width: 100%;
+    height: 120px;
+    background: #0d0418;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: block;
+    margin: 14px 0;
+  }
+  .lab-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .slice-strip {
+    display: grid;
+    grid-template-columns: repeat(16, 1fr);
+    gap: 4px;
+    margin-top: 10px;
+  }
+  @media (max-width: 720px) { .slice-strip { grid-template-columns: repeat(8, 1fr); } }
+  .slice-pad {
+    padding: 9px 0;
+    font-size: .68rem;
+    font-weight: 700;
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .slice-pad:hover, .slice-pad.active { background: var(--violet); color: var(--bg); border-color: var(--gold); }
+
+  /* Tables */
+  .search {
+    width: 100%;
+    max-width: 340px;
+    padding: 9px 12px;
+    margin-bottom: 14px;
+    background: #0e0419;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: .82rem;
+  }
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .8rem;
+  }
+  th, td {
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 1px solid rgba(75,33,115,.55);
+  }
+  th { color: var(--gold); font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; }
+  tr:hover td { background: rgba(184,76,255,.06); }
+
+  footer {
+    margin-top: 64px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    color: var(--dim);
+    font-size: .78rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="brand">
+      <span>SCREW-1</span>
+      <span class="pill">FM-1</span>
+      <span class="pill mag">MIT</span>
+    </div>
+    <div class="nav-links">
+      <a href="#upload">Upload WAV</a>
+      <a href="#panel">Panel Explorer</a>
+      <a href="#presets">Presets &amp; .fm1s</a>
+      <a href="#wav-lab">WAV Lab</a>
+      <a href="#reference">Reference</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div>
+      <span class="pill vio">HOUSTON PURPLE TAPE · C99 ZERO-HEAP</span>
+      <h1>CHOPPED &amp;<br /><span>SCREWED</span><br />IN YOUR POCKET.</h1>
+      <p class="lead">
+        Complete guide to <strong>SCREW-1</strong> — the 16-slice varispeed sampler, DJ Screw FX box, and screwed 808 groovebox running natively on <strong>M-VAVE FM-1</strong> and inside <strong>juji-synth</strong>.
+      </p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#upload">How to Upload WAV in juji-synth</a>
+        <a class="btn mag" href="#wav-lab">Open Browser WAV Lab</a>
+        <a class="btn" href="#presets">16 Patterns + Custom Presets</a>
+      </div>
+      <div style="font-size:.76rem;color:var(--dim);">
+        Full Songs (8 Min in juji-synth) · 6 Factory Loops · 2 User Slots · 16 Patterns · 8 Live Screw FX · .fm1s Snapshots
+      </div>
+    </div>
+
+    <div class="deck-frame">
+      <div class="oled-wrap">
+        <canvas id="oled" width="240" height="240" aria-label="SCREW-1 240x240 OLED preview"></canvas>
+      </div>
+      <div class="deck-controls">
+        <div class="slider-row">
+          <span style="color:var(--gold);font-weight:700;">SCREW</span>
+          <input id="screwSlider" type="range" min="50" max="125" value="74" />
+          <span id="screwReadout" style="min-width:46px;text-align:right;color:var(--text);">74%</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;">
+          <button class="btn small primary" data-scr="HOME">HOME</button>
+          <button class="btn small" data-scr="EDIT">EDIT</button>
+          <button class="btn small" data-scr="SEQ">SEQ</button>
+          <button class="btn small" data-scr="ENV">ENV</button>
+          <button class="btn small" data-scr="FX">FX</button>
+          <button class="btn small" data-scr="GLO">GLO</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;">
+          <button class="btn small mag" id="heroFxChop">Hold DOUBLE CHOP</button>
+          <button class="btn small mag" id="heroFxBrake">Hold TAPE BRAKE</button>
+          <button class="btn small mint" id="heroPlayBtn">PLAY</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HOW TO UPLOAD WAV IN JUJI-SYNTH -->
+  <section id="upload">
+    <h2>1. Upload Your Own WAV in juji-synth</h2>
+    <p class="sub">
+      SCREW-1 ships with <strong>6 built-in factory loops</strong> and <strong>2 custom user slots</strong> (<code>USER 1</code> and <code>USER 2</code>, banks 7 &amp; 8). In <strong>juji-synth</strong> you can load <strong>whole songs up to 8 full minutes</strong> (dry — ~10.8 min at 74% screw speed!) in <code>WAV</code>, <code>MP3</code>, <code>M4A</code>, <code>OGG</code>, or <code>FLAC</code>. Real FM-1 hardware holds <code>3.0 s</code> in its 128 KiB <code>.pool</code> SRAM.
+    </p>
+    <div class="card" style="margin-bottom:16px;border-color:var(--magenta);">
+      <span class="pill mag">NEW · FULL-SONG DECK</span>
+      <h3 style="margin-top:8px;">Automatic <code>SONG MODE</code> for Whole Tracks</h3>
+      <p style="font-size:.82rem;color:var(--dim);margin:0;">
+        Whenever you load any track longer than <strong>10 seconds</strong>, SCREW-1 automatically switches into <strong>SONG MODE</strong>: pressing <code>PLAY</code> plays the entire song continuously with live <code>MM:SS/MM:SS</code> timecode on the 240×240 OLED, keys <code>1..16</code> become click-free <strong>cue jumps</strong> (playback keeps flowing forward), keys <code>17..24</code> fire live <strong>DJ Screw FX</strong> (<code>DOUBLE CHOP</code>, <code>STUT 1/4–1/16</code>, <code>TAPE BRAKE</code>, <code>REV</code>, <code>DROP</code>, <code>HALF-TIME</code>), and keys <code>25..27</code> layer screwed 808s/drums. Cycle modes anytime via <code>QUANT / MODE</code> or MIDI <code>CC 22</code>.
+      </p>
+    </div>
+    <div class="grid-4">
+      <div class="card">
+        <div class="step-num">1</div>
+        <h3>Open SCREW-1</h3>
+        <p style="font-size:.82rem;color:var(--dim);margin:0;">
+          Go to <strong>Boxes</strong> (or <strong>Create → Shape</strong> on any track) and pick <strong>SCREW-1</strong> (<code>SCRW</code>).
+        </p>
+      </div>
+      <div class="card">
+        <div class="step-num">2</div>
+        <h3>Tap WAV / PRST</h3>
+        <p style="font-size:.82rem;color:var(--dim);margin:0;">
+          In the SCREW-1 groovebox header bar, tap the amber <code>WAV / PRST</code> button to open the sample &amp; preset dialog.
+        </p>
+      </div>
+      <div class="card">
+        <div class="step-num">3</div>
+        <h3>Pick USER 1 or 2</h3>
+        <p style="font-size:.82rem;color:var(--dim);margin:0;">
+          Select <strong>Load WAV → USER 1</strong> (or <strong>USER 2</strong>) and choose any <code>.wav</code> file from your device storage.
+        </p>
+      </div>
+      <div class="card">
+        <div class="step-num">4</div>
+        <h3>Chop &amp; Screw It</h3>
+        <p style="font-size:.82rem;color:var(--dim);margin:0;">
+          Your WAV activates immediately and auto-slices into <strong>16 equal chops</strong> on keys <code>F3..G4</code> (MIDI <code>36..51</code>). Switch banks anytime with the <code>BANK</code> encoder.
+        </p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <h3>30-Second Chopped &amp; Screwed Recipe</h3>
+      <div class="grid-3" style="margin-top:10px;font-size:.82rem;color:var(--dim);">
+        <div><strong style="color:var(--gold);">Slow the tape:</strong> Turn <code>SCREW</code> down to <code>68%–76%</code> (or tap <code>OCT-</code> / <code>OCT+</code> for <code>±5%</code> gear shifts). Drums slow down and pitch deeper automatically.</div>
+        <div><strong style="color:var(--magenta);">Drop chops &amp; FX:</strong> Turn on <code>PLAY</code>, press slices <code>1..16</code>, and stab <code>CHP2</code>, <code>STUT 1/8</code>, <code>BRAKE</code>, <code>REV</code>, or <code>DROP</code> on the upper keys.</div>
+        <div><strong style="color:var(--mint);">Capture to DAW:</strong> Toggle <code>REC</code> to record live chops into the 16-step pattern, or use <strong>Resample</strong> to bounce the loop onto a juji-synth Pad or Timeline clip.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE PANEL EXPLORER -->
+  <section id="panel">
+    <h2>2. Interactive FM-1 Panel Explorer</h2>
+    <p class="sub">
+      Click any encoder, button, or key below to inspect its exact function, MIDI mapping, and live effect on the 240×240 OLED above.
+    </p>
+    <div class="panel-layout">
+      <div class="fm1-box">
+        <div style="font-size:.7rem;color:var(--gold);letter-spacing:.08em;">TOP ENCODERS</div>
+        <div class="enc-row" id="topEncs"></div>
+        <div style="font-size:.7rem;color:var(--violet);letter-spacing:.08em;">PERF ENCODERS (CONTEXT PER SCREEN)</div>
+        <div class="enc-row" id="perfEncs"></div>
+        <div style="font-size:.7rem;color:var(--dim);letter-spacing:.08em;">14 HARDWARE BUTTONS</div>
+        <div class="btn-grid" id="hwBtns"></div>
+        <div style="font-size:.7rem;color:var(--dim);letter-spacing:.08em;">27 KEYS — <span style="color:var(--violet);">16 SLICES</span> · <span style="color:var(--magenta);">8 SCREW FX</span> · <span style="color:var(--mint);">808/DRUMS</span></div>
+        <div class="keys-grid" id="hwKeys"></div>
+      </div>
+
+      <aside class="inspector" id="inspector">
+        <div class="label">CONTROL INSPECTOR</div>
+        <h3 id="inspName">HOME Button</h3>
+        <div style="margin-bottom:10px;"><span class="pill vio" id="inspType">BUTTON</span> <span class="pill" id="inspMidi">SCR_HOME</span></div>
+        <p id="inspDesc" style="font-size:.84rem;color:var(--text);margin:0;">
+          Switches the 240×240 OLED to the main Houston Purple Tape screen showing the spinning vinyl, 16-slice waveform, active FX banner, and 4-knob HUD.
+        </p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- PRESETS & CUSTOM .FM1S -->
+  <section id="presets">
+    <h2>3. Can We Upload More Presets? Yes — Two Ways!</h2>
+    <p class="sub">
+      SCREW-1 now ships with <strong>16 built-in Chopped &amp; Screwed starter patterns</strong> (up from 8), AND supports full binary preset snapshot sharing via <code>.fm1s</code> files right inside <strong>juji-synth</strong>.
+    </p>
+    <div class="grid-2">
+      <div class="card">
+        <span class="pill">METHOD A · NO REBUILD</span>
+        <h3 style="margin-top:10px;">Import / Export <code>.fm1s</code> Snapshots</h3>
+        <p style="font-size:.82rem;color:var(--dim);">
+          Every snapshot stores your Screw %, all FX/808/Tape knobs, all 16 slice trims/pitches/reverses, active bank, and all 16 sequencer patterns (<code>1,640</code> bytes with FNV-1a checksum).
+        </p>
+        <ol style="font-size:.82rem;color:var(--text);padding-left:18px;margin:8px 0 0;">
+          <li>Tap <code>WAV / PRST</code> in SCREW-1 inside juji-synth.</li>
+          <li>Tap <strong>Export Preset (.fm1s)</strong> to save <code>screw1_preset.fm1s</code> anywhere on your device.</li>
+          <li>Share it, back it up, or tap <strong>Import Preset (.fm1s)</strong> to load any snapshot back instantly (click-free fade handoff).</li>
+        </ol>
+      </div>
+      <div class="card">
+        <span class="pill mag">METHOD B · PERMANENT FACTORY</span>
+        <h3 style="margin-top:10px;">Add Factory Patterns in C99</h3>
+        <p style="font-size:.82rem;color:var(--dim);">
+          To bake more built-in patterns directly into the firmware, bump <code>SCREW_NUM_PATTERNS</code> in <code>core/screw_config.h</code> and add entries inside <code>init_starter_patterns()</code> in <code>core/screw_seq.c</code>.
+        </p>
+        <pre>cp /home/osqy/Desktop/fm1-screw/core/* \
+   /home/osqy/Desktop/juji-synth/app/src/main/cpp/third_party/fm1_screw/core/</pre>
+        <p style="font-size:.76rem;color:var(--dim);margin:8px 0 0;">
+          Or pack custom samples for FM-1 hardware flash/headers using:<br />
+          <code>python3 tools/pack_wav.py loop.wav -o loop.h --name my_loop --normalize</code>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BROWSER WAV LAB -->
+  <section id="wav-lab">
+    <h2>4. Browser WAV Audition &amp; Converter Lab</h2>
+    <p class="sub">
+      Runs 100% locally in your browser (nothing leaves your computer). Drop any audio file to preview how it sounds <strong>Chopped &amp; Screwed</strong> at <code>50%–125%</code> speed, chop its 16 slices live, and export a normalized <code>22050 Hz</code> mono file ready for <strong>juji-synth</strong> or <strong>FM-1 hardware</strong>.
+    </p>
+    <div class="card">
+      <div id="dropzone" class="dropzone">
+        <strong>Drop a .WAV / .MP3 / .OGG / .FLAC file here</strong> or click to browse<br />
+        <span id="labStatus" style="font-size:.76rem;color:var(--dim);">No file loaded yet — or click “Generate Demo Purple Chord” below.</span>
+        <input id="fileInput" type="file" accept="audio/*" hidden />
+      </div>
+      <div class="lab-toolbar" style="margin-top:12px;">
+        <button class="btn small primary" id="genDemoBtn">Generate Demo Purple Chord</button>
+        <button class="btn small mag" id="labChopBtn">DOUBLE CHOP</button>
+        <button class="btn small mag" id="labBrakeBtn">TAPE BRAKE</button>
+        <button class="btn small" id="labStopBtn">STOP</button>
+        <label style="font-size:.74rem;color:var(--dim);margin-left:auto;">
+          Export Cap:
+          <select id="capSelect" style="background:#0e0419;color:var(--text);border:1px solid var(--border);border-radius:4px;padding:4px 6px;font-family:var(--mono);">
+            <option value="10584000">Full Song — juji-synth (8 min / 10.5M)</option>
+            <option value="262144">Short Loop (11.9s / 262k)</option>
+            <option value="65536">FM-1 Hardware (3.0s / 65k)</option>
+          </select>
+        </label>
+      </div>
+      <canvas id="labWave" width="1080" height="120"></canvas>
+      <div class="slice-strip" id="sliceStrip"></div>
+      <div class="lab-toolbar" style="margin-top:16px;">
+        <button class="btn primary" id="dlWavBtn" disabled>Download Normalized .WAV (juji-synth)</button>
+        <button class="btn" id="dlHeaderBtn" disabled>Download C Header (.h)</button>
+        <button class="btn" id="dlScwBtn" disabled>Download .SCW</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- REFERENCE -->
+  <section id="reference">
+    <h2>5. Complete Reference</h2>
+    <input id="refSearch" class="search" type="search" placeholder="Filter patterns, banks, MIDI notes, CCs..." />
+    <div class="grid-2">
+      <div class="card">
+        <h3>16 Starter Patterns (Program Change 0–15)</h3>
+        <div class="table-wrap">
+          <table id="patTable">
+            <thead><tr><th>#</th><th>Name</th><th>Base BPM</th><th>@74%</th><th>Vibe</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+      <div style="display:grid;gap:16px;">
+        <div class="card">
+          <h3>Sample Banks (6 Factory + 2 User)</h3>
+          <div class="table-wrap">
+            <table id="bankTable">
+              <thead><tr><th>Bank</th><th>Name</th><th>Type</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h3>MIDI Notes &amp; Control Changes</h3>
+          <div class="table-wrap">
+            <table id="midiTable">
+              <thead><tr><th>MIDI</th><th>Target</th><th>Notes</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>SCREW-1 · MIT License · Pure C99 Core (`core/`) · FM-1 Flash Safe (`0x0000–0x3FFF`, `0xE8000`, `0xFF000`, `BTIF` untouched)</span>
+    <span>Host tests: <code>make -C targets/host test sanitize check-symbols</code></span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  /* ---- Data ---- */
+  const PATTERNS = [
+    ["01", "H-TOWN BOUNCE", 118, "Classic swing + reverse tail"],
+    ["02", "DOUBLE CHOP", 112, "Signature DJ Screw 1/2 skips"],
+    ["03", "SYRUP SLOW JAM", 102, "Wide half-time chords + 808"],
+    ["04", "MEMPHIS STUT", 126, "Dark 1/8 & 1/16 roll stutters"],
+    ["05", "BRAKE & DROP", 114, "End-of-bar tape brake + mute"],
+    ["06", "TRILL 808 ROLL", 120, "Heavy rolling sub-bass groove"],
+    ["07", "REVERSE SWIRL", 108, "Alternating reverse slice wave"],
+    ["08", "FREE CHOP BLANK", 110, "Empty canvas for live REC"],
+    ["09", "PURPLE LEAN", 106, "Slow half-time octave dives"],
+    ["10", "SCREW TAPE CUT", 116, "Aggressive paired chop cuts"],
+    ["11", "CANDY PAINT", 122, "Cruising melody + hat rolls"],
+    ["12", "SWANG & BANG", 115, "Wide pocket swing + drops"],
+    ["13", "DIRTY SOUTH 3/4", 104, "Triplet polyrhythm chop bounce"],
+    ["14", "PHONK CHOPPER", 130, "Fast 1/16 chop + sub stomp"],
+    ["15", "PHANTOM BRAKE", 100, "Minimal sparse vinyl stops"],
+    ["16", "CHOPPED OUTRO", 96, "Reverse descending tape fade"],
+  ];
+
+  const BANKS = [
+    ["0", "PURPLE RHODES", "Factory (Dm9 electric piano)"],
+    ["1", "HOUSTON BRASS", "Factory (Gm detuned brass swell)"],
+    ["2", "MEMPHIS BELLS", "Factory (Eerie FM bell arp)"],
+    ["3", "G-FUNK LEAD", "Factory (Glide sine + bass)"],
+    ["4", "CHOPPED CHOIR", "Factory (Formant vowel pad)"],
+    ["5", "DUSTY BREAK", "Factory (Boom-bap break + stab)"],
+    ["6", "USER 1", "Custom WAV slot 0 (juji-synth)"],
+    ["7", "USER 2", "Custom WAV slot 1 (juji-synth)"],
+  ];
+
+  const MIDI_MAP = [
+    ["Note 36–51", "Slices 1–16", "Monophonic choke + live REC"],
+    ["Note 52", "DOUBLE CHOP", "1/2 slip-loop repeat"],
+    ["Note 53–55", "STUTTER 1/4, 1/8, 1/16", "Momentary beat stutter"],
+    ["Note 56", "TAPE BRAKE", "Smooth dive to stop & spin up"],
+    ["Note 57", "REVERSE CHOP", "Instant reverse playback"],
+    ["Note 58", "BEAT DROP", "Mutes sample, rings 808 + echo"],
+    ["Note 59", "HALF-TIME", "Instant -1 octave dive"],
+    ["Note 60–62", "808 / Snare / Hat", "Screwed drum layer one-shots"],
+    ["PC 0–15", "Patterns 1–16", "Switch starter chop pattern"],
+    ["CC 16", "Screw Speed", "50%..125% coupled pitch+tempo"],
+    ["CC 74 / 17", "Tape LP / Chop Size", "Filter warmth & stutter grid"],
+    ["CC 7 / 72", "808 Mix / Decay", "Built-in drum level & boom"],
+    ["CC 91 / 94 / 93", "Syrup / Echo Fdbk / Time", "Dark stereo tape echo wash"],
+    ["CC 18 / 19 / 20 / 21", "Wow / Crunch / Brake / Crackle", "Texture & tape wear"],
+    ["CC 22", "Chop / Song Mode", "0–63 CHOP loop · 64–127 Full-Song Deck"],
+    ["0xF8 / FA / FC", "MIDI Clock", "24 PPQN sync, Start, Stop"],
+  ];
+
+  const TOP_ENCS = [
+    { name: "SCREW", type: "ENCODER", midi: "CC 16", desc: "Global varispeed (50%–125%, default 74%). Slows down pitch, sample tempo, sequencer BPM, and 808 kick tuning together." },
+    { name: "BANK", type: "ENCODER", midi: "EN_ALGO", desc: "Selects sample bank: 0–5 built-in factory loops, 6 = USER 1 WAV, 7 = USER 2 WAV." },
+    { name: "PAT", type: "ENCODER", midi: "PC 0–15", desc: "Switches between the 16 Chopped & Screwed starter patterns." },
+  ];
+
+  const PERF_ENCS = [
+    { name: "K1", type: "PERF ENC", midi: "CC 74", desc: "HOME: Tape LP Warmth · EDIT: Slice Start · ENV: 808 Decay · FX: Brake Speed · SEQ: Step Cursor." },
+    { name: "K2", type: "PERF ENC", midi: "CC 17", desc: "HOME: Chop Size · EDIT: Slice End · ENV: 808 Tune · FX: Vinyl Crackle · SEQ: Step Slice." },
+    { name: "K3", type: "PERF ENC", midi: "CC 7", desc: "HOME: 808/Drum Mix · EDIT: Slice Pitch (-12..+12) · ENV: Tape Wow · FX: Echo Feedback · SEQ: Step FX." },
+    { name: "K4", type: "PERF ENC", midi: "CC 91", desc: "HOME: Syrup Wash · EDIT: Reverse/Gain · ENV: 12-Bit Crunch · FX: Echo Time · SEQ: Pattern." },
+  ];
+
+  const BUTTONS = [
+    { label: "HOME", scr: "HOME", desc: "Main Houston Purple Tape screen: spinning vinyl, 16-slice waveform, FX banner, 4-knob HUD." },
+    { label: "EDIT", scr: "EDIT", desc: "Full-width zoomed waveform editor with gold Start and magenta End slice brackets." },
+    { label: "ENV", scr: "ENV", desc: "808 sub decay/tune, tape wow/crunch texture, and live stereo peak meters." },
+    { label: "FX", scr: "FX", desc: "Brake speed, vinyl crackle, dark echo feedback/time, and FX key cheat sheet." },
+    { label: "SEQ", scr: "SEQ", desc: "16-step Chop + FX + 808 matrix with live playhead and cursor editing." },
+    { label: "GLO", scr: "GLO", desc: "All 6 Factory + 2 User WAV bank slots, clock source, and Auto-Chop status." },
+    { label: "PLAY", action: "play", desc: "Starts or stops the 16-step Chop & 808 sequencer." },
+    { label: "REC", desc: "Arms live overdub recording: slices you tap stamp directly into the active step." },
+    { label: "AUTO", desc: "Toggles AUTO-CHOP mode, inserting beat-synced Double-Chop/Stutter fills on beats 3 & 4." },
+    { label: "QUANT", desc: "Cycles 3 modes: CHOP Q:ON (quantized) → CHOP FREE → SONG DECK (continuous full-song playback with 16 cue jumps)." },
+    { label: "WOW", desc: "Enables or bypasses analog tape pitch wow & flutter modulation." },
+    { label: "SAVE", desc: "Resets current slice markers to 16 even chops (use WAV/PRST in juji-synth for .fm1s snapshots)." },
+    { label: "OCT-", action: "slow", desc: "Drops Screw speed by -5% like shifting a turntable pitch fader down." },
+    { label: "OCT+", action: "fast", desc: "Raises Screw speed by +5%." },
+  ];
+
+  /* ---- Populate Reference Tables ---- */
+  function fillTables(filter = "") {
+    const q = filter.trim().toLowerCase();
+    const match = (arr) => !q || arr.join(" ").toLowerCase().includes(q);
+    const pct = Number(document.getElementById("screwSlider").value);
+
+    const pb = document.querySelector("#patTable tbody");
+    pb.innerHTML = PATTERNS.filter(p => match(p)).map(([n, name, bpm, vibe]) =>
+      `<tr><td style="color:var(--gold)">${n}</td><td><strong>${name}</strong></td><td>${bpm}</td><td style="color:var(--mint)">${Math.round(bpm * pct / 100)}</td><td style="color:var(--dim)">${vibe}</td></tr>`
+    ).join("");
+
+    const bb = document.querySelector("#bankTable tbody");
+    bb.innerHTML = BANKS.filter(b => match(b)).map(([n, name, t]) =>
+      `<tr><td style="color:var(--gold)">${n}</td><td><strong>${name}</strong></td><td style="color:var(--dim)">${t}</td></tr>`
+    ).join("");
+
+    const mb = document.querySelector("#midiTable tbody");
+    mb.innerHTML = MIDI_MAP.filter(m => match(m)).map(([k, t, d]) =>
+      `<tr><td><code>${k}</code></td><td>${t}</td><td style="color:var(--dim)">${d}</td></tr>`
+    ).join("");
+  }
+  document.getElementById("refSearch").addEventListener("input", (e) => fillTables(e.target.value));
+
+  /* ---- Interactive OLED Preview ---- */
+  const oled = document.getElementById("oled");
+  const ctx = oled.getContext("2d");
+  const COL = {
+    bg: "#12061e", panel: "#240d3a", panel2: "#321550", border: "#4b2173",
+    violet: "#b84cff", magenta: "#ff4fd8", gold: "#f2c14e", text: "#e8d8ff",
+    dim: "#8c72aa", mint: "#5cf2b8", red: "#ff4769"
+  };
+  let curScr = "HOME";
+  let isPlaying = true;
+  let fxBanner = "";
+  let angle = 0;
+  let stepIdx = 0;
+  let stepTimer = 0;
+  const fakePeaks = Array.from({ length: 160 }, (_, i) => {
+    const seg = Math.floor(i / 40);
+    const local = i % 40;
+    return Math.max(12, Math.min(96, Math.round((88 - local * 1.4) * (0.85 + 0.15 * Math.sin(i * 0.7 + seg)))));
+  });
+
+  function drawHudCard(idx, label, val, pct, accent) {
+    const x = 4 + idx * 59, y = 178, w = 55, h = 56;
+    ctx.fillStyle = COL.panel; ctx.fillRect(x, y, w, h);
+    ctx.strokeStyle = COL.border; ctx.strokeRect(x + .5, y + .5, w - 1, h - 1);
+    ctx.font = "700 8px monospace";
+    ctx.fillStyle = COL.dim; ctx.fillText(label, x + 5, y + 14);
+    ctx.fillStyle = COL.text; ctx.fillText(val, x + 5, y + 29);
+    ctx.fillStyle = COL.bg; ctx.fillRect(x + 5, y + 38, w - 10, 10);
+    ctx.strokeStyle = COL.border; ctx.strokeRect(x + 5.5, y + 38.5, w - 11, 9);
+    ctx.fillStyle = accent; ctx.fillRect(x + 6, y + 39, Math.round((pct / 100) * (w - 12)), 8);
+  }
+
+  function renderOled(ts) {
+    const screwPct = Number(document.getElementById("screwSlider").value);
+    const effBpm = Math.round(118 * screwPct / 100);
+    const braking = fxBanner === "TAPE BRAKE";
+    if (isPlaying && !braking) {
+      angle += 0.03 * (screwPct / 74);
+      stepTimer += 1;
+      if (stepTimer > Math.max(6, Math.round(16 * 74 / screwPct))) {
+        stepTimer = 0;
+        stepIdx = (stepIdx + 1) & 15;
+      }
+    }
+
+    ctx.fillStyle = COL.bg; ctx.fillRect(0, 0, 240, 240);
+    // Header
+    ctx.fillStyle = COL.panel; ctx.fillRect(0, 0, 240, 24);
+    ctx.fillStyle = COL.border; ctx.fillRect(0, 24, 240, 1);
+    ctx.font = "700 9px monospace";
+    ctx.fillStyle = COL.gold; ctx.fillText("SCREW-1", 6, 15);
+    ctx.fillStyle = COL.gold; ctx.fillRect(58, 4, 34, 16);
+    ctx.fillStyle = COL.bg; ctx.fillText(screwPct + "%", 63, 15);
+    ctx.fillStyle = COL.text; ctx.fillText(effBpm, 102, 15);
+    ctx.fillStyle = COL.dim; ctx.fillText("BPM", 124, 15);
+    ctx.fillStyle = isPlaying ? COL.mint : COL.bg; ctx.fillRect(152, 5, 26, 14);
+    ctx.fillStyle = isPlaying ? COL.bg : COL.dim; ctx.fillText(isPlaying ? "PLY" : "STP", 156, 15);
+    ctx.fillStyle = fxBanner ? COL.magenta : COL.violet; ctx.fillText(curScr, 186, 15);
+
+    if (curScr === "HOME") {
+      // Vinyl card
+      ctx.fillStyle = COL.panel; ctx.fillRect(6, 30, 86, 92);
+      ctx.strokeStyle = COL.border; ctx.strokeRect(6.5, 30.5, 85, 91);
+      ctx.beginPath(); ctx.arc(49, 69, 34, 0, Math.PI * 2); ctx.fillStyle = "#08020f"; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = fxBanner ? COL.magenta : COL.violet; ctx.stroke();
+      ctx.lineWidth = 1; ctx.strokeStyle = COL.border;
+      ctx.beginPath(); ctx.arc(49, 69, 25, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(49, 69, 18, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(49, 69, 12, 0, Math.PI * 2); ctx.fillStyle = COL.gold; ctx.fill();
+      ctx.beginPath(); ctx.arc(49, 69, 3, 0, Math.PI * 2); ctx.fillStyle = COL.bg; ctx.fill();
+      ctx.strokeStyle = braking ? COL.red : COL.text; ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(49 + Math.cos(angle) * 10, 69 + Math.sin(angle) * 10);
+      ctx.lineTo(49 + Math.cos(angle) * 30, 69 + Math.sin(angle) * 30);
+      ctx.stroke(); ctx.lineWidth = 1;
+      ctx.fillStyle = COL.gold; ctx.font = "700 8px monospace"; ctx.fillText("PURPLE RHODES", 12, 115);
+
+      // Wave card
+      ctx.fillStyle = COL.panel; ctx.fillRect(98, 30, 136, 92);
+      ctx.strokeStyle = COL.border; ctx.strokeRect(98.5, 30.5, 135, 91);
+      ctx.fillStyle = COL.text; ctx.fillText("H-TOWN BOUNCE", 104, 43);
+      ctx.fillStyle = COL.bg; ctx.fillRect(103, 49, 126, 56);
+      const sx = 103 + Math.floor((stepIdx / 16) * 126);
+      ctx.fillStyle = COL.panel2; ctx.fillRect(sx, 49, 8, 56);
+      for (let i = 0; i < 124; i++) {
+        const amp = Math.round((fakePeaks[Math.floor(i * 160 / 124)] / 100) * 24);
+        ctx.fillStyle = fxBanner ? COL.magenta : COL.violet;
+        ctx.fillRect(104 + i, 77 - amp, 1, amp * 2);
+      }
+      ctx.fillStyle = COL.gold; ctx.fillRect(sx, 49, 2, 56);
+      ctx.fillStyle = COL.dim; ctx.fillText("SLC", 104, 116);
+      ctx.fillStyle = COL.gold; ctx.fillText(String(stepIdx + 1), 124, 116);
+      ctx.fillStyle = COL.mint; ctx.fillText("Q:ON", 158, 116);
+      ctx.fillStyle = COL.violet; ctx.fillText("WOW", 198, 116);
+
+      // Middle strip / FX Banner
+      if (fxBanner) {
+        ctx.fillStyle = COL.magenta; ctx.fillRect(6, 130, 228, 38);
+        ctx.strokeStyle = COL.gold; ctx.strokeRect(6.5, 130.5, 227, 37);
+        ctx.fillStyle = COL.bg; ctx.font = "800 18px monospace";
+        ctx.fillText(fxBanner, 24, 155);
+      } else {
+        ctx.fillStyle = COL.panel; ctx.fillRect(6, 130, 228, 38);
+        ctx.strokeStyle = COL.border; ctx.strokeRect(6.5, 130.5, 227, 37);
+        for (let i = 0; i < 16; i++) {
+          const px = 11 + i * 13 + (i >= 8 ? 8 : 0);
+          ctx.fillStyle = i === stepIdx ? COL.violet : COL.bg;
+          ctx.fillRect(px, 138, 11, 22);
+          ctx.strokeStyle = COL.border; ctx.strokeRect(px + .5, 138.5, 10, 21);
+        }
+      }
+      drawHudCard(0, "K1 TAPE", "96", 75, COL.violet);
+      drawHudCard(1, "K2 CHOP", "1/4", 50, COL.gold);
+      drawHudCard(2, "K3 808", "96", 75, COL.magenta);
+      drawHudCard(3, "K4 SYRP", "56", 44, COL.mint);
+    } else if (curScr === "EDIT") {
+      ctx.fillStyle = COL.panel; ctx.fillRect(6, 32, 228, 136);
+      ctx.strokeStyle = COL.border; ctx.strokeRect(6.5, 32.5, 227, 135);
+      ctx.fillStyle = COL.gold; ctx.font = "700 9px monospace";
+      ctx.fillText("SLICE " + (stepIdx + 1) + "   DIR:FWD   PITCH:0", 14, 48);
+      ctx.fillStyle = COL.bg; ctx.fillRect(12, 56, 216, 100);
+      for (let i = 0; i < 214; i++) {
+        const amp = Math.round((fakePeaks[Math.floor(i * 160 / 214)] / 100) * 42);
+        ctx.fillStyle = COL.violet;
+        ctx.fillRect(13 + i, 106 - amp, 1, amp * 2);
+      }
+      for (let i = 1; i < 16; i++) {
+        ctx.fillStyle = COL.border;
+        ctx.fillRect(12 + Math.floor(i * 216 / 16), 56, 1, 100);
+      }
+      const bx0 = 12 + Math.floor(stepIdx * 216 / 16);
+      ctx.fillStyle = COL.gold; ctx.fillRect(bx0, 56, 2, 100);
+      ctx.fillStyle = COL.magenta; ctx.fillRect(bx0 + 13, 56, 2, 100);
+      drawHudCard(0, "K1 STR", String(Math.round(stepIdx * 6.2)), Math.round(stepIdx * 6.2), COL.gold);
+      drawHudCard(1, "K2 END", String(Math.round((stepIdx + 1) * 6.2)), Math.round((stepIdx + 1) * 6.2), COL.magenta);
+      drawHudCard(2, "K3 PIT", "0", 50, COL.violet);
+      drawHudCard(3, "K4 REV", "OFF", 86, COL.mint);
+    } else if (curScr === "SEQ") {
+      ctx.fillStyle = COL.panel; ctx.fillRect(6, 30, 228, 138);
+      ctx.strokeStyle = COL.border; ctx.strokeRect(6.5, 30.5, 227, 137);
+      ctx.fillStyle = COL.gold; ctx.font = "700 8px monospace"; ctx.fillText("H-TOWN BOUNCE", 12, 42);
+      for (let i = 0; i < 16; i++) {
+        const x = 12 + (i & 3) * 55, y = 50 + (i >> 2) * 28;
+        ctx.fillStyle = i === stepIdx ? COL.gold : COL.bg; ctx.fillRect(x, y, 51, 24);
+        ctx.strokeStyle = COL.border; ctx.strokeRect(x + .5, y + .5, 50, 23);
+        ctx.fillStyle = i === stepIdx ? COL.bg : COL.text;
+        ctx.fillText(String(i + 1), x + 5, y + 11);
+        ctx.fillStyle = i === 5 || i === 13 ? COL.magenta : COL.dim;
+        ctx.fillText(i === 5 ? "C2" : i === 13 ? "RV" : "--", x + 28, y + 11);
+      }
+      drawHudCard(0, "K1 STP", String(stepIdx + 1), (stepIdx + 1) * 6, COL.gold);
+      drawHudCard(1, "K2 SLC", String((stepIdx & 7) + 1), 50, COL.violet);
+      drawHudCard(2, "K3 FX", "--", 0, COL.magenta);
+      drawHudCard(3, "K4 PAT", "1", 6, COL.mint);
+    } else if (curScr === "ENV") {
+      ctx.fillStyle = COL.panel; ctx.fillRect(6, 32, 228, 136);
+      ctx.strokeStyle = COL.border; ctx.strokeRect(6.5, 32.5, 227, 135);
+      ctx.fillStyle = COL.gold; ctx.font = "700 9px monospace"; ctx.fillText("SCREWED 808 & TAPE", 16, 48);
+      const lvl = 40 + Math.round(Math.abs(Math.sin(ts / 220)) * 120);
+      ctx.fillStyle = COL.bg; ctx.fillRect(28, 70, 190, 14); ctx.fillRect(28, 96, 190, 14);
+      ctx.fillStyle = COL.violet; ctx.fillRect(29, 71, lvl, 12);
+      ctx.fillStyle = COL.magenta; ctx.fillRect(29, 97, Math.min(188, Math.round(lvl * 0.92)), 12);
+      drawHudCard(0, "K1 DEC", "90", 71, COL.gold);
+      drawHudCard(1, "K2 TUN", "44", 35, COL.magenta);
+      drawHudCard(2, "K3 WOW", "34", 27, COL.violet);
+      drawHudCard(3, "K4 BIT", "22", 17, COL.mint);
+    } else if (curScr === "FX") {
+      ctx.fillStyle = COL.panel; ctx.fillRect(6, 32, 228, 136);
+      ctx.strokeStyle = COL.border; ctx.strokeRect(6.5, 32.5, 227, 135);
+      ctx.fillStyle = COL.gold; ctx.font = "700 8px monospace";
+      ctx.fillText("DJ SCREW PERFORMANCE KEYS", 14, 48);
+      ctx.fillStyle = COL.violet; ctx.fillText("K17 CHP2   K18 ST4   K19 ST8", 14, 70);
+      ctx.fillStyle = COL.magenta; ctx.fillText("K20 ST16   K21 BRK   K22 REV", 14, 88);
+      ctx.fillStyle = COL.gold; ctx.fillText("K23 DROP   K24 HALF", 14, 106);
+      ctx.fillStyle = COL.mint; ctx.fillText("K25 808    K26 SNR   K27 HAT", 14, 128);
+      drawHudCard(0, "K1 BRK", "64", 50, COL.red);
+      drawHudCard(1, "K2 VNL", "18", 14, COL.gold);
+      drawHudCard(2, "K3 FDB", "62", 49, COL.violet);
+      drawHudCard(3, "K4 TIM", "78", 61, COL.mint);
+    } else {
+      ctx.fillStyle = COL.panel; ctx.fillRect(6, 30, 228, 198);
+      ctx.strokeStyle = COL.border; ctx.strokeRect(6.5, 30.5, 227, 197);
+      ctx.fillStyle = COL.gold; ctx.font = "700 8px monospace"; ctx.fillText("SAMPLE BANKS (6 FAC + 2 USR)", 14, 44);
+      BANKS.forEach((b, idx) => {
+        const y = 54 + idx * 19;
+        ctx.fillStyle = idx === 0 ? COL.panel2 : COL.bg; ctx.fillRect(12, y, 216, 17);
+        ctx.strokeStyle = idx === 0 ? COL.gold : COL.border; ctx.strokeRect(12.5, y + .5, 215, 16);
+        ctx.fillStyle = idx === 0 ? COL.gold : COL.text; ctx.fillText(b[1], 18, y + 11);
+        ctx.fillStyle = idx < 6 ? COL.mint : COL.dim; ctx.fillText(idx < 6 ? "READY" : "USER", 174, y + 11);
+      });
+    }
+    requestAnimationFrame(renderOled);
+  }
+  requestAnimationFrame(renderOled);
+
+  // Hero controls
+  document.getElementById("screwSlider").addEventListener("input", (e) => {
+    document.getElementById("screwReadout").textContent = e.target.value + "%";
+    fillTables(document.getElementById("refSearch").value);
+  });
+  document.querySelectorAll("[data-scr]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      curScr = btn.dataset.scr;
+      document.querySelectorAll("[data-scr]").forEach(b => b.classList.toggle("primary", b === btn));
+    });
+  });
+  document.getElementById("heroPlayBtn").addEventListener("click", (e) => {
+    isPlaying = !isPlaying;
+    e.target.textContent = isPlaying ? "PLAY" : "STOP";
+  });
+  const bindHold = (id, label) => {
+    const el = document.getElementById(id);
+    const on = () => { curScr = "HOME"; fxBanner = label; };
+    const off = () => { if (fxBanner === label) fxBanner = ""; };
+    el.addEventListener("pointerdown", on);
+    el.addEventListener("pointerup", off);
+    el.addEventListener("pointerleave", off);
+  };
+  bindHold("heroFxChop", "DOUBLE CHOP");
+  bindHold("heroFxBrake", "TAPE BRAKE");
+
+  /* ---- Interactive Panel Explorer ---- */
+  const setInspector = (name, type, midi, desc) => {
+    document.getElementById("inspName").textContent = name;
+    document.getElementById("inspType").textContent = type;
+    document.getElementById("inspMidi").textContent = midi;
+    document.getElementById("inspDesc").textContent = desc;
+  };
+  const topEncEl = document.getElementById("topEncs");
+  TOP_ENCS.forEach(e => {
+    const b = document.createElement("button");
+    b.className = "enc"; b.textContent = e.name;
+    b.onclick = () => setInspector(e.name + " Encoder", e.type, e.midi, e.desc);
+    topEncEl.appendChild(b);
+  });
+  const perfEncEl = document.getElementById("perfEncs");
+  PERF_ENCS.forEach(e => {
+    const b = document.createElement("button");
+    b.className = "enc perf"; b.textContent = e.name;
+    b.onclick = () => setInspector(e.name + " Encoder", e.type, e.midi, e.desc);
+    perfEncEl.appendChild(b);
+  });
+  const btnEl = document.getElementById("hwBtns");
+  BUTTONS.forEach(bt => {
+    const b = document.createElement("button");
+    b.className = "hw-btn"; b.textContent = bt.label;
+    b.onclick = () => {
+      setInspector(bt.label + " Button", "BUTTON", bt.scr ? "SCR_" + bt.scr : "B_" + bt.label, bt.desc);
+      if (bt.scr) curScr = bt.scr;
+      if (bt.action === "play") isPlaying = !isPlaying;
+      if (bt.action === "slow") {
+        const s = document.getElementById("screwSlider");
+        s.value = Math.max(50, Number(s.value) - 5);
+        s.dispatchEvent(new Event("input"));
+      }
+      if (bt.action === "fast") {
+        const s = document.getElementById("screwSlider");
+        s.value = Math.min(125, Number(s.value) + 5);
+        s.dispatchEvent(new Event("input"));
+      }
+    };
+    btnEl.appendChild(b);
+  });
+  const keysEl = document.getElementById("hwKeys");
+  const keyDefs = [];
+  for (let i = 0; i < 16; i++) keyDefs.push({ label: "S" + (i + 1), cls: "", type: "SLICE", midi: "Note " + (36 + i), desc: `Triggers Slice ${i + 1} with monophonic choke and smooth anti-click crossfade. Stamps into the current step when REC is armed.` });
+  [
+    ["CHP2", "DOUBLE CHOP", 52, "Loops the last 1/2 beat segment from the slip buffer."],
+    ["ST4", "STUTTER 1/4", 53, "Quarter-beat live stutter repeat."],
+    ["ST8", "STUTTER 1/8", 54, "Eighth-beat live stutter repeat."],
+    ["ST16", "STUTTER 1/16", 55, "Fast sixteenth-beat Memphis stutter."],
+    ["BRK", "TAPE BRAKE", 56, "Decelerates tape speed smoothly to zero; spins back up on release."],
+    ["REV", "REVERSE CHOP", 57, "Flips sample playback direction backward instantaneously."],
+    ["DROP", "BEAT DROP", 58, "Mutes the sample while 808 drums and dark echo keep ringing."],
+    ["HALF", "HALF-TIME", 59, "Drops sample pitch and speed by exactly -1 octave."],
+  ].forEach(([l, banner, note, d]) => keyDefs.push({ label: l, cls: "fx", type: "FX KEY", midi: "Note " + note, desc: d, banner }));
+  [
+    ["808", 60, "Triggers the built-in screwed 808 sub kick (tuning follows Screw %)."],
+    ["SNR", 61, "Triggers the crisp noise + body Screw Snare."],
+    ["HAT", 62, "Triggers the high-passed metallic Hi-Hat."],
+  ].forEach(([l, note, d]) => keyDefs.push({ label: l, cls: "drum", type: "DRUM", midi: "Note " + note, desc: d }));
+
+  keyDefs.forEach(k => {
+    const b = document.createElement("button");
+    b.className = "hw-key " + k.cls; b.textContent = k.label;
+    b.onpointerdown = () => {
+      setInspector(k.label + " Key", k.type, k.midi, k.desc);
+      if (k.banner) { curScr = "HOME"; fxBanner = k.banner; }
+    };
+    b.onpointerup = () => { if (k.banner && fxBanner === k.banner) fxBanner = ""; };
+    b.onpointerleave = () => { if (k.banner && fxBanner === k.banner) fxBanner = ""; };
+    keysEl.appendChild(b);
+  });
+
+  fillTables();
+
+  /* ---- Browser WAV Audition & Converter Lab ---- */
+  let audioCtx = null;
+  let labBuf = null; // Float32 mono @ 22050
+  let labName = "DEMO_CHORD";
+  let curSrc = null;
+  let chopTimer = null;
+
+  const labCanvas = document.getElementById("labWave");
+  const lctx = labCanvas.getContext("2d");
+  const sliceStrip = document.getElementById("sliceStrip");
+
+  function ensureAudio() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }
+
+  function resampleTo22050Mono(audioBuffer, maxSamples) {
+    const ch0 = audioBuffer.getChannelData(0);
+    const ch1 = audioBuffer.numberOfChannels > 1 ? audioBuffer.getChannelData(1) : null;
+    const ratio = audioBuffer.sampleRate / 22050;
+    const outLen = Math.min(Math.floor(audioBuffer.length / ratio), maxSamples);
+    const out = new Float32Array(outLen);
+    let peak = 0;
+    for (let i = 0; i < outLen; i++) {
+      const pos = i * ratio;
+      const i0 = Math.floor(pos);
+      const frac = pos - i0;
+      const s0 = ch1 ? (ch0[i0] + ch1[i0]) * 0.5 : ch0[i0];
+      const s1 = i0 + 1 < audioBuffer.length ? (ch1 ? (ch0[i0 + 1] + ch1[i0 + 1]) * 0.5 : ch0[i0 + 1]) : s0;
+      const v = s0 + (s1 - s0) * frac;
+      out[i] = v;
+      if (Math.abs(v) > peak) peak = Math.abs(v);
+    }
+    if (peak > 0.001) {
+      const g = 0.88 / peak;
+      for (let i = 0; i < outLen; i++) out[i] *= g;
+    }
+    return out;
+  }
+
+  function drawLabWave(activeSlice = -1) {
+    const w = labCanvas.width, h = labCanvas.height;
+    lctx.fillStyle = "#0d0418"; lctx.fillRect(0, 0, w, h);
+    if (!labBuf) {
+      lctx.fillStyle = "#8c72aa"; lctx.font = "14px monospace";
+      lctx.fillText("Load a WAV or generate the demo chord to visualize 16 slices", 20, h / 2 + 5);
+      return;
+    }
+    if (activeSlice >= 0) {
+      const sx = (activeSlice / 16) * w;
+      lctx.fillStyle = "rgba(184,76,255,.24)";
+      lctx.fillRect(sx, 0, w / 16, h);
+    }
+    const step = Math.max(1, Math.floor(labBuf.length / w));
+    lctx.fillStyle = "#b84cff";
+    for (let x = 0; x < w; x++) {
+      let max = 0;
+      const start = x * step;
+      for (let j = 0; j < step && start + j < labBuf.length; j += Math.max(1, Math.floor(step / 16))) {
+        const a = Math.abs(labBuf[start + j]);
+        if (a > max) max = a;
+      }
+      const bar = Math.max(2, Math.round(max * (h * 0.44)));
+      lctx.fillRect(x, h / 2 - bar, 1, bar * 2);
+    }
+    lctx.fillStyle = "#f2c14e";
+    for (let i = 1; i < 16; i++) lctx.fillRect(Math.floor(i * w / 16), 0, 1, h);
+  }
+  drawLabWave();
+
+  function stopLab() {
+    if (curSrc) { try { curSrc.stop(); } catch (_) {} curSrc = null; }
+    if (chopTimer) { clearInterval(chopTimer); chopTimer = null; }
+  }
+
+  function playSlice(idx, brake = false) {
+    if (!labBuf) return;
+    stopLab();
+    const ac = ensureAudio();
+    const ab = ac.createBuffer(1, labBuf.length, 22050);
+    ab.getChannelData(0).set(labBuf);
+    const src = ac.createBufferSource();
+    src.buffer = ab;
+    const rate = Number(document.getElementById("screwSlider").value) / 100;
+    src.playbackRate.value = rate;
+    if (brake) {
+      src.playbackRate.exponentialRampToValueAtTime(0.05, ac.currentTime + 0.85);
+    }
+    src.connect(ac.destination);
+    const sliceDur = (labBuf.length / 16) / 22050;
+    src.start(0, idx * sliceDur);
+    curSrc = src;
+    drawLabWave(idx);
+  }
+
+  for (let i = 0; i < 16; i++) {
+    const p = document.createElement("button");
+    p.className = "slice-pad"; p.textContent = String(i + 1);
+    p.onclick = () => playSlice(i);
+    sliceStrip.appendChild(p);
+  }
+
+  function setLabLoaded(buf, name) {
+    labBuf = buf; labName = name;
+    document.getElementById("labStatus").textContent = `Loaded: ${name} (${buf.length} samples · ${(buf.length / 22050).toFixed(2)}s @ 22050 Hz mono)`;
+    document.getElementById("dlWavBtn").disabled = false;
+    document.getElementById("dlHeaderBtn").disabled = false;
+    document.getElementById("dlScwBtn").disabled = false;
+    drawLabWave(-1);
+  }
+
+  document.getElementById("genDemoBtn").onclick = () => {
+    const len = 64000;
+    const out = new Float32Array(len);
+    const chords = [[146.83, 174.61, 220.0, 329.63], [116.54, 174.61, 220.0, 293.66], [98.0, 146.83, 196.0, 293.66], [110.0, 164.81, 220.0, 277.18]];
+    for (let i = 0; i < len; i++) {
+      const seg = Math.min(3, Math.floor(i / 16000));
+      const p = i % 16000;
+      const env = p < 300 ? p / 300 : Math.max(0.2, 1 - (p - 300) / 18000);
+      let s = 0;
+      for (const f of chords[seg]) s += Math.sin(2 * Math.PI * f * i / 22050) * 0.22;
+      out[i] = Math.tanh(s * env * 1.4) * 0.85;
+    }
+    setLabLoaded(out, "PURPLE_DEMO");
+  };
+
+  document.getElementById("labChopBtn").onclick = () => {
+    if (!labBuf) return;
+    let c = 0;
+    playSlice(0);
+    chopTimer = setInterval(() => {
+      c = (c + 1) % 4;
+      playSlice(c < 2 ? 0 : 1);
+    }, 240);
+  };
+  document.getElementById("labBrakeBtn").onclick = () => playSlice(0, true);
+  document.getElementById("labStopBtn").onclick = stopLab;
+
+  const dz = document.getElementById("dropzone");
+  const fi = document.getElementById("fileInput");
+  dz.onclick = () => fi.click();
+  dz.ondragover = (e) => { e.preventDefault(); dz.classList.add("drag"); };
+  dz.ondragleave = () => dz.classList.remove("drag");
+  dz.ondrop = (e) => { e.preventDefault(); dz.classList.remove("drag"); if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); };
+  fi.onchange = (e) => { if (e.target.files[0]) handleFile(e.target.files[0]); };
+
+  async function handleFile(file) {
+    try {
+      const ac = ensureAudio();
+      const ab = await ac.decodeAudioData(await file.arrayBuffer());
+      const cap = Number(document.getElementById("capSelect").value);
+      const mono = resampleTo22050Mono(ab, cap);
+      const base = file.name.replace(/\.[^.]+$/, "").toUpperCase().replace(/[^A-Z0-9_]/g, "_").slice(0, 16) || "USER";
+      setLabLoaded(mono, base);
+    } catch (err) {
+      document.getElementById("labStatus").textContent = "Could not decode file: " + err.message;
+    }
+  }
+
+  function downloadBlob(blob, filename) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  }
+
+  function floatToInt16(f32) {
+    const out = new Int16Array(f32.length);
+    for (let i = 0; i < f32.length; i++) out[i] = Math.max(-32768, Math.min(32767, Math.round(f32[i] * 32767)));
+    return out;
+  }
+
+  document.getElementById("dlWavBtn").onclick = () => {
+    if (!labBuf) return;
+    const pcm = floatToInt16(labBuf);
+    const ab = new ArrayBuffer(44 + pcm.byteLength);
+    const dv = new DataView(ab);
+    const wr = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+    wr(0, "RIFF"); dv.setUint32(4, 36 + pcm.byteLength, true); wr(8, "WAVE");
+    wr(12, "fmt "); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true);
+    dv.setUint16(22, 1, true); dv.setUint32(24, 22050, true); dv.setUint32(28, 44100, true);
+    dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+    wr(36, "data"); dv.setUint32(40, pcm.byteLength, true);
+    new Int16Array(ab, 44).set(pcm);
+    downloadBlob(new Blob([ab], { type: "audio/wav" }), labName.toLowerCase() + "_screw1.wav");
+  };
+
+  document.getElementById("dlHeaderBtn").onclick = () => {
+    if (!labBuf) return;
+    const pcm = floatToInt16(labBuf);
+    const sym = labName.toLowerCase().replace(/[^a-z0-9_]/g, "_") || "user";
+    let txt = `/* Auto-generated by SCREW-1 Web WAV Lab */\n#pragma once\n#include <stdint.h>\n\n#define ${sym.toUpperCase()}_LEN ${pcm.length}u\n#define ${sym.toUpperCase()}_SR 22050u\n\nstatic const int16_t ${sym}_pcm[${pcm.length}] = {\n`;
+    for (let i = 0; i < pcm.length; i += 12) {
+      txt += "    " + Array.from(pcm.slice(i, i + 12)).join(", ") + ",\n";
+    }
+    txt += "};\n";
+    downloadBlob(new Blob([txt], { type: "text/plain" }), sym + ".h");
+  };
+
+  document.getElementById("dlScwBtn").onclick = () => {
+    if (!labBuf) return;
+    const pcm = floatToInt16(labBuf);
+    const ab = new ArrayBuffer(28 + pcm.byteLength);
+    const dv = new DataView(ab);
+    "SCW1".split("").forEach((c, i) => dv.setUint8(i, c.charCodeAt(0)));
+    dv.setUint32(4, 22050, true);
+    dv.setUint32(8, pcm.length, true);
+    const nm = labName.slice(0, 16);
+    for (let i = 0; i < nm.length; i++) dv.setUint8(12 + i, nm.charCodeAt(i));
+    new Int16Array(ab, 28).set(pcm);
+    downloadBlob(new Blob([ab], { type: "application/octet-stream" }), labName.toLowerCase() + ".scw");
+  };
+})();
+</script>
+</body>
+</html>

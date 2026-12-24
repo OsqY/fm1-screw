@@ -1,0 +1,14 @@
+# SCREW-1 FM-1 hardware manifest (for fm1-base / AC791N / pi32v2)
+name = "SCREW-1"
+short = "SCRW"
+version = "0.1.0"
+license = "MIT"
+audio_rate = 44100
+block_frames = 64
+screen = "240x240"
+
+[flash]
+# NEVER write to forbidden regions: 0x0000-0x3FFF, 0xE8000, 0xFF000, BTIF
+# NEVER write flash while audio is active.
+# Test .fwsc images in fm1-emu with both uc25hq80 and p25q80 flash profiles.
+safe_store_only = true
