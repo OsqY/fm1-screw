@@ -11,7 +11,7 @@
 #define SCREW_BLOCK             64u
 #define SCREW_NUM_SLICES        16u
 #define SCREW_NUM_STEPS         16u
-#define SCREW_NUM_FACTORY_BANKS 6u
+#define SCREW_NUM_FACTORY_BANKS 12u
 #define SCREW_NUM_USER_SLOTS    2u
 #define SCREW_NUM_BANKS         (SCREW_NUM_FACTORY_BANKS + SCREW_NUM_USER_SLOTS)
 #define SCREW_NUM_PATTERNS      16u

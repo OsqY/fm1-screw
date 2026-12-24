@@ -28,7 +28,13 @@ static const char *const FACTORY_NAMES[SCREW_NUM_FACTORY_BANKS] = {
     "MEMPHIS BELLS",
     "G-FUNK LEAD",
     "CHOPPED CHOIR",
-    "DUSTY BREAK"
+    "DUSTY BREAK",
+    "SOUTH ORGAN",
+    "SCREW GUITAR",
+    "PHONK COWBELL",
+    "SOUL STRINGS",
+    "TRUNK BASS",
+    "VINYL PIANO"
 };
 
 static int g_current_bank = 0;
@@ -277,6 +283,196 @@ static void synth_dusty_break(screw_factory_sample_t *s) {
     compute_peaks_buf(s->pcm, s->len, s->peaks);
 }
 
+/* South Organ: warm B3 gospel/soul drawbar chords with rotary Leslie tremolo */
+static void synth_south_organ(screw_factory_sample_t *s) {
+    static const int8_t chords[4][4] = {
+        {48, 55, 60, 64}, /* C */
+        {45, 52, 57, 60}, /* Am */
+        {41, 48, 53, 57}, /* F */
+        {43, 50, 55, 59}  /* G */
+    };
+    const uint32_t len = 64000u;
+    uint32_t ph[4] = {0u, 0u, 0u, 0u}, leslie_ph = 0u, i;
+    s->len = len;
+    for (i = 0u; i < len; i++) {
+        uint32_t seg = i / 16000u;
+        if (seg > 3u) seg = 3u;
+        uint32_t pos = i - (seg * 16000u);
+        int32_t env = (pos < 280u) ? (int32_t)((pos * 32767u) / 280u)
+                    : (pos > 15200u) ? (int32_t)(((16000u - pos) * 32767u) / 800u) : 32767;
+        leslie_ph += 19u;
+        int32_t leslie = 25000 + (screw_sin_q15((uint8_t)(leslie_ph >> 8)) >> 2);
+        int32_t acc = 0, v;
+        for (v = 0; v < 4; v++) {
+            uint32_t inc = screw_midi_phase_inc_q16(chords[seg][v]) << 1;
+            ph[v] += inc;
+            uint8_t p = (uint8_t)(ph[v] >> 8);
+            int32_t h1 = screw_sin_q15(p);
+            int32_t h2 = screw_sin_q15((uint8_t)(p * 2u)) >> 1;
+            int32_t h3 = screw_sin_q15((uint8_t)(p * 3u)) >> 2;
+            int32_t h4 = screw_sin_q15((uint8_t)(p * 4u)) >> 3;
+            acc += (h1 + h2 + h3 + h4) >> 3;
+        }
+        int32_t out = (acc * env) >> 15;
+        out = (out * leslie) >> 15;
+        s->pcm[i] = screw_sat16(screw_softclip(out + (out >> 2)));
+    }
+    copy_name(s->name, FACTORY_NAMES[6]);
+    s->loaded = 1u;
+    compute_peaks_buf(s->pcm, s->len, s->peaks);
+}
+
+/* Screw Guitar: plucked Fm arpeggiated guitar with bright decay + soft echo */
+static void synth_screw_guitar(screw_factory_sample_t *s) {
+    static const int8_t arp[8] = {53, 56, 60, 63, 65, 63, 60, 56};
+    const uint32_t len = 64000u;
+    uint32_t ph = 0u, i;
+    int32_t lp = 0;
+    s->len = len;
+    for (i = 0u; i < len; i++) {
+        uint32_t step = i / 8000u;
+        if (step > 7u) step = 7u;
+        uint32_t pos = i - (step * 8000u);
+        uint32_t inc = screw_midi_phase_inc_q16(arp[step]) << 1;
+        ph += inc;
+        uint8_t p = (uint8_t)(ph >> 8);
+        int32_t bright = (pos < 2000u) ? (int32_t)(32767u - ((pos * 28000u) / 2000u)) : 4000;
+        int32_t raw = screw_sin_q15(p) + ((screw_sin_q15((uint8_t)(p * 2u)) * bright) >> 16)
+                                       + ((screw_sin_q15((uint8_t)(p * 3u)) * bright) >> 17);
+        int32_t amp = (pos < 60u) ? (int32_t)((pos * 32767u) / 60u)
+                                  : 32767 - (int32_t)(((pos - 60u) * 29000u) / 8000u);
+        if (amp < 1200) amp = 1200;
+        lp += ((((raw * amp) >> 16) - lp) * (3500 + (bright >> 2))) >> 15;
+        s->pcm[i] = screw_sat16(screw_softclip(lp));
+    }
+    copy_name(s->name, FACTORY_NAMES[7]);
+    s->loaded = 1u;
+    compute_peaks_buf(s->pcm, s->len, s->peaks);
+}
+
+/* Phonk Cowbell: classic Memphis metallic dual-square melody over minor sub */
+static void synth_phonk_cowbell(screw_factory_sample_t *s) {
+    static const int8_t mel[8] = {67, 67, 70, 67, 72, 70, 67, 65};
+    const uint32_t len = 64000u;
+    uint32_t p1 = 0u, p2 = 0u, sub_ph = 0u, i;
+    s->len = len;
+    for (i = 0u; i < len; i++) {
+        uint32_t step = i / 8000u;
+        if (step > 7u) step = 7u;
+        uint32_t pos = i - (step * 8000u);
+        uint32_t inc = screw_midi_phase_inc_q16(mel[step]) << 1;
+        p1 += inc;
+        p2 += (inc * 3u) >> 1; /* metallic ~5th/cowbell interval */
+        int32_t sq1 = (p1 & 0x8000u) ? 11000 : -11000;
+        int32_t sq2 = (p2 & 0x8000u) ? 11000 : -11000;
+        int32_t c_env = (pos < 4200u) ? (int32_t)(32767u - ((pos * 31000u) / 4200u)) : 0;
+        int32_t bell = ((sq1 + sq2) * c_env) >> 16;
+
+        sub_ph += screw_midi_phase_inc_q16((step < 4u) ? 31 : 29) << 1;
+        int32_t sub = screw_sin_q15((uint8_t)(sub_ph >> 8)) >> 1;
+        s->pcm[i] = screw_sat16(screw_softclip(bell + sub));
+    }
+    copy_name(s->name, FACTORY_NAMES[8]);
+    s->loaded = 1u;
+    compute_peaks_buf(s->pcm, s->len, s->peaks);
+}
+
+/* Soul Strings: lush detuned bowed string ensemble swell */
+static void synth_soul_strings(screw_factory_sample_t *s) {
+    static const int8_t chords[2][4] = {
+        {45, 52, 57, 64}, /* Am add9 */
+        {41, 48, 53, 60}  /* Fmaj7 */
+    };
+    const uint32_t len = 64000u;
+    uint32_t pA[4] = {0u, 0u, 0u, 0u}, pB[4] = {0u, 0u, 0u, 0u}, i;
+    int32_t lp = 0;
+    s->len = len;
+    for (i = 0u; i < len; i++) {
+        uint32_t seg = (i >= 32000u) ? 1u : 0u;
+        uint32_t pos = seg ? (i - 32000u) : i;
+        int32_t env = (pos < 6000u) ? (int32_t)((pos * 32767u) / 6000u)
+                    : (pos > 26000u) ? (int32_t)(((32000u - pos) * 32767u) / 6000u) : 32767;
+        int32_t acc = 0, v;
+        for (v = 0; v < 4; v++) {
+            uint32_t inc = screw_midi_phase_inc_q16(chords[seg][v]) << 1;
+            pA[v] += inc;
+            pB[v] += inc + (inc >> 8) + 1u;
+            int32_t sA = ((int32_t)(uint16_t)pA[v]) - 32768;
+            int32_t sB = ((int32_t)(uint16_t)pB[v]) - 32768;
+            acc += (sA + sB) >> 4;
+        }
+        lp += ((acc - lp) * (1800 + (env >> 4))) >> 15;
+        s->pcm[i] = screw_sat16(screw_softclip((lp * env) >> 14));
+    }
+    copy_name(s->name, FACTORY_NAMES[9]);
+    s->loaded = 1u;
+    compute_peaks_buf(s->pcm, s->len, s->peaks);
+}
+
+/* Trunk Bass: heavy gliding Houston slab Reese/sub riff */
+static void synth_trunk_bass(screw_factory_sample_t *s) {
+    static const int8_t notes[8] = {31, 31, 34, 31, 29, 29, 31, 34};
+    const uint32_t len = 64000u;
+    uint32_t pA = 0u, pB = 0u, cur_inc = screw_midi_phase_inc_q16(notes[0]) << 1, i;
+    int32_t lp = 0;
+    s->len = len;
+    for (i = 0u; i < len; i++) {
+        uint32_t step = i / 8000u;
+        if (step > 7u) step = 7u;
+        uint32_t tgt = screw_midi_phase_inc_q16(notes[step]) << 1;
+        cur_inc = (uint32_t)((int32_t)cur_inc + (((int32_t)tgt - (int32_t)cur_inc) >> 7));
+        pA += cur_inc;
+        pB += cur_inc + (cur_inc >> 6);
+        int32_t sA = (((int32_t)(uint16_t)pA) - 32768) >> 1;
+        int32_t sB = (((int32_t)(uint16_t)pB) - 32768) >> 1;
+        int32_t sub = screw_sin_q15((uint8_t)(pA >> 8)) >> 1;
+        int32_t mix = sA + sB + sub;
+        lp += ((mix - lp) * 2800) >> 15;
+        s->pcm[i] = screw_sat16(screw_softclip(lp + (lp >> 1)));
+    }
+    copy_name(s->name, FACTORY_NAMES[10]);
+    s->loaded = 1u;
+    compute_peaks_buf(s->pcm, s->len, s->peaks);
+}
+
+/* Vinyl Piano: dusty detuned lo-fi upright piano chords */
+static void synth_vinyl_piano(screw_factory_sample_t *s) {
+    static const int8_t chords[4][3] = {
+        {51, 54, 58}, /* Ebm */
+        {47, 51, 54}, /* B */
+        {49, 53, 56}, /* Db */
+        {46, 50, 53}  /* Bb */
+    };
+    const uint32_t len = 64000u;
+    uint32_t pA[3] = {0u, 0u, 0u}, pB[3] = {0u, 0u, 0u}, rng = 0x1996A55Au, i;
+    int32_t lp = 0;
+    s->len = len;
+    for (i = 0u; i < len; i++) {
+        uint32_t seg = i / 16000u;
+        if (seg > 3u) seg = 3u;
+        uint32_t pos = i - (seg * 16000u);
+        int32_t env = (pos < 120u) ? (int32_t)((pos * 32767u) / 120u)
+                                   : 32767 - (int32_t)(((pos - 120u) * 26000u) / 16000u);
+        if (env < 3000) env = 3000;
+        int32_t acc = 0, v;
+        for (v = 0; v < 3; v++) {
+            uint32_t inc = screw_midi_phase_inc_q16(chords[seg][v]) << 1;
+            pA[v] += inc;
+            pB[v] += inc + (inc >> 8);
+            int32_t t1 = screw_sin_q15((uint8_t)(pA[v] >> 8));
+            int32_t t2 = screw_sin_q15((uint8_t)(pB[v] >> 8)) >> 1;
+            acc += (t1 + t2) >> 2;
+        }
+        int32_t hiss = ((int32_t)(screw_rng32(&rng) >> 21) - 1024) >> 1;
+        int32_t raw = ((acc * env) >> 15) + hiss;
+        lp += ((raw - lp) * 6200) >> 15;
+        s->pcm[i] = screw_sat16(screw_softclip(lp));
+    }
+    copy_name(s->name, FACTORY_NAMES[11]);
+    s->loaded = 1u;
+    compute_peaks_buf(s->pcm, s->len, s->peaks);
+}
+
 void screw_samples_init(void) {
     uint32_t i;
 #ifdef PLAT_HOST
@@ -305,6 +501,12 @@ void screw_samples_load_factory(int bank_idx) {
         case 3: synth_gfunk_lead(&g_factory);    break;
         case 4: synth_chopped_choir(&g_factory); break;
         case 5: synth_dusty_break(&g_factory);   break;
+        case 6: synth_south_organ(&g_factory);   break;
+        case 7: synth_screw_guitar(&g_factory);  break;
+        case 8: synth_phonk_cowbell(&g_factory); break;
+        case 9: synth_soul_strings(&g_factory);  break;
+        case 10: synth_trunk_bass(&g_factory);   break;
+        case 11: synth_vinyl_piano(&g_factory);  break;
         default: synth_purple_rhodes(&g_factory); break;
     }
     set_active_factory();

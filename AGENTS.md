@@ -4,7 +4,8 @@
 **SCREW-1** es un sampler groovebox estilo **Chopped & Screwed** para M-VAVE FM-1 (AC791N / pi32v2) diseñado para crear canciones completas de forma rápida e intuitiva:
 - Chopper de 16 slices y modo **Full-Song Deck** (hasta 8 min en `juji-synth`/host, 3 s en SRAM de FM-1) con varispeed acoplado (pitch + tempo `50%..125%`, default `74%`).
 - 8 FX de performance estilo DJ Screw en las teclas superiores (`Double-Chop 1/2`, `Stutter 1/4/1/8/1/16`, `Tape Brake`, `Reverse Chop`, `Beat Drop`, `Half-Time -1 oct`).
-- Capa integrada de 808 y batería (kick sub 808, snare/clap, hi-hat + 8 patrones rítmicos) que se ralentiza/grava automáticamente con el knob Screw.
+- Capa integrada de 808 y batería (kick sub 808, snare/clap, hi-hat + 16 patrones rítmicos) que se ralentiza/grava automáticamente con el knob Screw.
+- 12 bancos de sonido de fábrica sintetizados en enteros + 2 slots de canciones/WAV del usuario (`USER 1`/`USER 2`).
 - Secuenciador de 16 pasos (chops + FX + 808) con 16 patrones iniciales, `REC`, modo `AUTO-CHOP`, cuantización, reloj MIDI externo y guardado/carga binario.
 - Pantalla `240×240` con estética **Houston Purple Tape**: vinilo/cinta giratoria sincronizada al varispeed, waveform con 16 slices y playhead dorado, banner de FX activo y HUD de 4 perillas.
 

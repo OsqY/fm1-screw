@@ -474,7 +474,7 @@
         <a class="btn" href="#presets">16 Patterns + Custom Presets</a>
       </div>
       <div style="font-size:.76rem;color:var(--dim);">
-        Full Songs (8 Min in juji-synth) · 6 Factory Loops · 2 User Slots · 16 Patterns · 8 Live Screw FX · .fm1s Snapshots
+        Full Songs (8 Min in juji-synth) · 12 Factory Loops · 2 User Slots · 16 Patterns · 8 Live Screw FX · .fm1s Snapshots
       </div>
     </div>
 
@@ -509,7 +509,7 @@
   <section id="upload">
     <h2>1. Upload Your Own WAV in juji-synth</h2>
     <p class="sub">
-      SCREW-1 ships with <strong>6 built-in factory loops</strong> and <strong>2 custom user slots</strong> (<code>USER 1</code> and <code>USER 2</code>, banks 7 &amp; 8). In <strong>juji-synth</strong> you can load <strong>whole songs up to 8 full minutes</strong> (dry — ~10.8 min at 74% screw speed!) in <code>WAV</code>, <code>MP3</code>, <code>M4A</code>, <code>OGG</code>, or <code>FLAC</code>. Real FM-1 hardware holds <code>3.0 s</code> in its 128 KiB <code>.pool</code> SRAM.
+      SCREW-1 ships with <strong>12 built-in factory loops</strong> and <strong>2 custom user slots</strong> (<code>USER 1</code> and <code>USER 2</code>, banks 12 &amp; 13). In <strong>juji-synth</strong> you can load <strong>whole songs up to 8 full minutes</strong> (dry — ~10.8 min at 74% screw speed!) in <code>WAV</code>, <code>MP3</code>, <code>M4A</code>, <code>OGG</code>, or <code>FLAC</code>. Real FM-1 hardware holds <code>3.0 s</code> in its 128 KiB <code>.pool</code> SRAM.
     </p>
     <div class="card" style="margin-bottom:16px;border-color:var(--magenta);">
       <span class="pill mag">NEW · FULL-SONG DECK</span>
@@ -675,7 +675,7 @@
       </div>
       <div style="display:grid;gap:16px;">
         <div class="card">
-          <h3>Sample Banks (6 Factory + 2 User)</h3>
+          <h3>Sample Banks (12 Factory + 2 User)</h3>
           <div class="table-wrap">
             <table id="bankTable">
               <thead><tr><th>Bank</th><th>Name</th><th>Type</th></tr></thead>
@@ -731,8 +731,14 @@
     ["3", "G-FUNK LEAD", "Factory (Glide sine + bass)"],
     ["4", "CHOPPED CHOIR", "Factory (Formant vowel pad)"],
     ["5", "DUSTY BREAK", "Factory (Boom-bap break + stab)"],
-    ["6", "USER 1", "Custom WAV slot 0 (juji-synth)"],
-    ["7", "USER 2", "Custom WAV slot 1 (juji-synth)"],
+    ["6", "SOUTH ORGAN", "Factory (B3 gospel drawbars + Leslie)"],
+    ["7", "SCREW GUITAR", "Factory (Plucked Fm arp guitar)"],
+    ["8", "PHONK COWBELL", "Factory (Memphis metallic cowbell + sub)"],
+    ["9", "SOUL STRINGS", "Factory (Lush detuned string swell)"],
+    ["10", "TRUNK BASS", "Factory (Heavy gliding Reese slab bass)"],
+    ["11", "VINYL PIANO", "Factory (Dusty lo-fi upright piano)"],
+    ["12", "USER 1", "Custom WAV / Full Song slot 0"],
+    ["13", "USER 2", "Custom WAV / Full Song slot 1"],
   ];
 
   const MIDI_MAP = [
@@ -756,7 +762,7 @@
 
   const TOP_ENCS = [
     { name: "SCREW", type: "ENCODER", midi: "CC 16", desc: "Global varispeed (50%–125%, default 74%). Slows down pitch, sample tempo, sequencer BPM, and 808 kick tuning together." },
-    { name: "BANK", type: "ENCODER", midi: "EN_ALGO", desc: "Selects sample bank: 0–5 built-in factory loops, 6 = USER 1 WAV, 7 = USER 2 WAV." },
+    { name: "BANK", type: "ENCODER", midi: "EN_ALGO", desc: "Selects sample bank: 0–11 built-in factory loops, 12 = USER 1 WAV/Song, 13 = USER 2 WAV/Song." },
     { name: "PAT", type: "ENCODER", midi: "PC 0–15", desc: "Switches between the 16 Chopped & Screwed starter patterns." },
   ];
 
@@ -989,14 +995,16 @@
     } else {
       ctx.fillStyle = COL.panel; ctx.fillRect(6, 30, 228, 198);
       ctx.strokeStyle = COL.border; ctx.strokeRect(6.5, 30.5, 227, 197);
-      ctx.fillStyle = COL.gold; ctx.font = "700 8px monospace"; ctx.fillText("SAMPLE BANKS (6 FAC + 2 USR)", 14, 44);
-      BANKS.forEach((b, idx) => {
+      ctx.fillStyle = COL.gold; ctx.font = "700 8px monospace"; ctx.fillText("BANKS (12 FAC + 2 USR)", 14, 44);
+      BANKS.slice(0, 8).forEach((b, idx) => {
         const y = 54 + idx * 19;
-        ctx.fillStyle = idx === 0 ? COL.panel2 : COL.bg; ctx.fillRect(12, y, 216, 17);
-        ctx.strokeStyle = idx === 0 ? COL.gold : COL.border; ctx.strokeRect(12.5, y + .5, 215, 16);
+        ctx.fillStyle = idx === 0 ? COL.panel2 : COL.bg; ctx.fillRect(12, y, 210, 17);
+        ctx.strokeStyle = idx === 0 ? COL.gold : COL.border; ctx.strokeRect(12.5, y + .5, 209, 16);
         ctx.fillStyle = idx === 0 ? COL.gold : COL.text; ctx.fillText(b[1], 18, y + 11);
-        ctx.fillStyle = idx < 6 ? COL.mint : COL.dim; ctx.fillText(idx < 6 ? "READY" : "USER", 174, y + 11);
+        ctx.fillStyle = COL.mint; ctx.fillText("READY", 170, y + 11);
       });
+      ctx.fillStyle = COL.bg; ctx.fillRect(226, 54, 4, 150);
+      ctx.fillStyle = COL.violet; ctx.fillRect(226, 54, 4, 86);
     }
     requestAnimationFrame(renderOled);
   }

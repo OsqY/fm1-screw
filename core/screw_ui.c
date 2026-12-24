@@ -496,23 +496,35 @@ static void draw_screen_fx(int cur_bank, const screw_dsp_t *d, const screw_seq_t
 }
 
 static void draw_screen_glo(int cur_bank, const screw_dsp_t *d, const screw_seq_t *sq) {
-    int i;
+    const int vis_rows = 8;
+    int max_start = (int)SCREW_NUM_BANKS - vis_rows;
+    if (max_start < 0) max_start = 0;
+    int win_start = screw_clamp32(cur_bank - 3, 0, max_start);
+    int r;
     draw_header(d, sq, "GLO");
 
     fill_rect(6, 30, 228, 198, COL_PANEL);
     draw_rect(6, 30, 228, 198, COL_BORDER);
-    draw_text(14, 38, "SAMPLE BANKS (6 FAC + 2 USR)", COL_GOLD, 1);
+    draw_text(14, 38, "BANKS (12 FAC + 2 USR)", COL_GOLD, 1);
 
-    for (i = 0; i < (int)SCREW_NUM_BANKS; i++) {
-        int y = 54 + i * 19;
+    for (r = 0; r < vis_rows; r++) {
+        int i = win_start + r;
+        if (i >= (int)SCREW_NUM_BANKS) break;
+        int y = 54 + r * 19;
         uint16_t bg = (i == cur_bank) ? COL_PANEL2 : COL_BG;
-        fill_rect(12, y, 216, 17, bg);
-        draw_rect(12, y, 216, 17, (i == cur_bank) ? COL_GOLD : COL_BORDER);
+        fill_rect(12, y, 210, 17, bg);
+        draw_rect(12, y, 210, 17, (i == cur_bank) ? COL_GOLD : COL_BORDER);
         draw_text(18, y + 5, screw_samples_bank_name(i),
                   (i == cur_bank) ? COL_GOLD : COL_TEXT, 1);
-        draw_text(170, y + 5, screw_samples_bank_loaded(i) ? "READY" : "EMPTY",
+        draw_text(168, y + 5, screw_samples_bank_loaded(i) ? "READY" : "EMPTY",
                   screw_samples_bank_loaded(i) ? COL_MINT : COL_DIM, 1);
     }
+
+    /* Scrollbar track & thumb */
+    fill_rect(226, 54, 4, 150, COL_BG);
+    int thumb_h = (vis_rows * 150) / (int)SCREW_NUM_BANKS;
+    int thumb_y = 54 + ((win_start * (150 - thumb_h)) / (max_start > 0 ? max_start : 1));
+    fill_rect(226, thumb_y, 4, thumb_h, COL_VIOLET);
 
     draw_text(14, 210, sq->clock_external ? "CLK:EXT MIDI" : "CLK:INTERNAL", COL_VIOLET, 1);
     draw_text(136, 210, sq->auto_chop ? "AUTO:ON" : "AUTO:OFF", COL_MAGENTA, 1);

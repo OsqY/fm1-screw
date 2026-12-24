@@ -15,14 +15,20 @@
 - Strictly fixed-size static storage: **zero heap allocation**, **zero `double`**, **zero 64-bit divisions**.
 
 ## Sample Sources
-- **Factory Banks `0..5`** (deterministically synthesized in pure integer C99):
+- **Factory Banks `0..11`** (deterministically synthesized in pure integer C99):
   0. `PURPLE RHODES` — Warm minor-9th electric piano chords (Dm9 -> Bbmaj7 -> Gm9 -> A7alt)
   1. `HOUSTON BRASS` — Detuned brass-pad stabs & G-minor swell with bass hits
   2. `MEMPHIS BELLS` — Dark minor arpeggiated FM bells over deep pedal bass
   3. `G-FUNK LEAD` — High portamento-style lead melody + funky bassline
   4. `CHOPPED CHOIR` — Lush vowel-filtered chord swells (Aah -> Ooh)
   5. `DUSTY BREAK` — Synthesized boom-bap drum break + warm chord stabs
-- **User WAV Slots `6..7`** (`USER 1`, `USER 2`):
+  6. `SOUTH ORGAN` — Warm B3 gospel/soul drawbar chords with rotary Leslie tremolo
+  7. `SCREW GUITAR` — Plucked Fm arpeggiated guitar with decaying bright overtones
+  8. `PHONK COWBELL` — Classic Memphis metallic dual-square melody over minor sub
+  9. `SOUL STRINGS` — Lush detuned bowed string ensemble swell
+  10. `TRUNK BASS` — Heavy gliding Houston slab Reese/sub-bass riff
+  11. `VINYL PIANO` — Dusty detuned lo-fi upright piano chords with tape warmth
+- **User WAV/Song Slots `12..13`** (`USER 1`, `USER 2`):
   - Loadable at runtime on host / `juji-synth` via `screw_load_user_sample()`
   - On FM-1 hardware, use `tools/pack_wav.py` to convert 8/16/24-bit WAV files into 22050 Hz mono 16-bit C headers or raw `.scw` packs.
 
@@ -30,7 +36,7 @@
 
 ### Top Encoders
 - `EN_SELECT`: Screw Speed (`50%..125%`, default `74%`)
-- `EN_ALGO`: Sample Bank (`0..5` factory, `6..7` User WAV 1/2)
+- `EN_ALGO`: Sample Bank (`0..11` factory, `12..13` User WAV/Song 1/2)
 - `EN_PRESET`: Chop Pattern (`0..15`)
 
 ### Performance Encoders (`EN_K1..K4`, per screen)
