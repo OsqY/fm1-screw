@@ -44,7 +44,7 @@
 - **EDIT**: `K1` Slice Start, `K2` Slice End, `K3` Slice Fine Pitch (`-12..+12` st), `K4` Slice Reverse/Gain
 - **ENV**: `K1` 808 Decay, `K2` 808 Tune, `K3` Tape Wow/Flutter, `K4` 12-bit Crunch
 - **FX**: `K1` Brake Speed, `K2` Vinyl Crackle, `K3` Echo Feedback, `K4` Echo Time
-- **SEQ**: `K1` Step Cursor (`0..15`), `K2` Step Slice (`OFF`, `1..16`), `K3` Step FX (`NONE`, `CHP2`, `CHP4`, `REV`, `BRK`, `DROP`), `K4` Drum Kit Pattern (`0..7`)
+- **SEQ**: `K1` Step Cursor (`0..15`), `K2` Step Slice (`OFF`, `1..16`), `K3` Step FX (`NONE`..`HALF`), `K4` Step Drums (`K`/`S`/`H`/`R` bitmask). On `SEQ` while stopped: keys `25..27` toggle Kick/Snare/Hat on the cursor step, and `B_SAVE` clears the step.
 
 ### 27 Keys (`F3..G5`)
 - `0..15`: Trigger Slices `1..16` (monophonic choke + live `REC`)
@@ -70,7 +70,7 @@
 - `B_PLAY`: Toggle playback
 - `B_REC`: Toggle live step recording
 - `B_ARP`: Toggle `AUTO-CHOP` (automatic beat-synced chops on beats 3 & 4)
-- `B_SEL`: Toggle Quantized vs Free slice trigger mode
+- `B_SEL`: Cycle mode: `CHOP Q:ON` → `CHOP FREE` → `MELO` (chromatic `0..+15 st` keyboard on active slice) → `SONG DECK`
 - `B_LFO`: Toggle Tape Wow/Flutter modulation
 - `B_SAVE`: Snapshot / reset current pattern
 - `B_OCTDN` / `B_OCTUP`: Shift Screw speed `-5%` / `+5%`
@@ -93,7 +93,7 @@
   - `CC 72`: 808 Decay
   - `CC 20`: Brake Speed
   - `CC 21`: Vinyl Crackle
-  - `CC 22`: Mode (`0..63` = CHOP loop mode, `64..127` = SONG full-track deck mode)
+  - `CC 22`: Mode (`0..42` = CHOP loop mode, `43..84` = MELO chromatic keyboard mode, `85..127` = SONG full-track deck mode)
 - System Realtime: `0xF8` (24 PPQN clock), `0xFA` (Start), `0xFC` (Stop)
 
 ## 240×240 Visual Palette — Houston Purple Tape

@@ -7,10 +7,12 @@
 #include "screw_dsp.h"
 
 typedef struct {
-    int8_t  slice; /* -1 = rest/hold, 0..15 = trigger slice */
-    uint8_t fx;    /* SFX_* */
-    uint8_t drums; /* DRUM_* bitmask */
-    uint8_t vel;   /* 1..127 */
+    int8_t  slice;      /* -1 = rest/hold, 0..15 = trigger slice */
+    uint8_t fx;         /* SFX_* */
+    uint8_t drums;      /* DRUM_* bitmask */
+    uint8_t vel;        /* 1..127 */
+    int8_t  pitch_semi; /* chromatic melody offset (-12..+15) */
+    uint8_t pad[3];
 } screw_step_t;
 
 typedef struct {
@@ -33,6 +35,7 @@ typedef struct {
     uint32_t sample_acc;
     uint32_t samples_per_step;
     int8_t   pending_slice;
+    int8_t   pending_pitch;
 } screw_seq_t;
 
 void screw_seq_init(screw_seq_t *sq);

@@ -313,6 +313,14 @@ static void draw_screen_home(int cur_bank, const screw_dsp_t *d, const screw_seq
         draw_text(134, 110, "/", COL_DIM, 1);
         draw_text(140, 110, tot, COL_TEXT, 1);
         draw_text(196, 110, "SONG", COL_MAGENTA, 1);
+    } else if (d->melody_mode) {
+        draw_text(104, 110, "S", COL_DIM, 1);
+        u32_to_str((uint32_t)d->melody_slice + 1u, num);
+        draw_text(112, 110, num, COL_GOLD, 1);
+        draw_text(134, 110, (d->step_pitch_semi >= 0) ? "+" : "", COL_MINT, 1);
+        i32_to_str((int32_t)d->step_pitch_semi, num);
+        draw_text(140, 110, num, COL_MINT, 1);
+        draw_text(196, 110, "MELO", COL_MINT, 1);
     } else {
         draw_text(104, 110, "SLC", COL_DIM, 1);
         u32_to_str((uint32_t)d->active_slice + 1u, num);
@@ -410,8 +418,16 @@ static void draw_screen_seq(int cur_bank, const screw_dsp_t *d, const screw_seq_
         } else {
             draw_text(x + 4, y + 4, "..", COL_DIM, 1);
         }
-        draw_text(x + 24, y + 4, FX_TAGS[screw_clamp32(st->fx, 0, SFX_COUNT - 1)],
-                  (st->fx != SFX_NONE) ? COL_MAGENTA : COL_DIM, 1);
+        if (st->fx != SFX_NONE) {
+            draw_text(x + 24, y + 4, FX_TAGS[screw_clamp32(st->fx, 0, SFX_COUNT - 1)], COL_MAGENTA, 1);
+        } else if (st->pitch_semi != 0) {
+            uint16_t pc = (i == (int)sq->cur_step && sq->playing) ? COL_BG : COL_MINT;
+            draw_text(x + 22, y + 4, (st->pitch_semi > 0) ? "+" : "", pc, 1);
+            i32_to_str((int32_t)st->pitch_semi, num);
+            draw_text(x + 28, y + 4, num, pc, 1);
+        } else {
+            draw_text(x + 24, y + 4, "--", COL_DIM, 1);
+        }
 
         /* Drum dots: K, S, H */
         int is_play_step = (i == (int)sq->cur_step && sq->playing);
@@ -428,8 +444,12 @@ static void draw_screen_seq(int cur_bank, const screw_dsp_t *d, const screw_seq_
     draw_hud_card(1, "K2 SLC", num, (cs->slice >= 0) ? ((cs->slice + 1) * 100) / 16 : 0, COL_VIOLET);
     draw_hud_card(2, "K3 FX", FX_TAGS[screw_clamp32(cs->fx, 0, SFX_COUNT - 1)],
                   (cs->fx * 100) / (SFX_COUNT - 1), COL_MAGENTA);
-    u32_to_str((uint32_t)sq->cur_pat + 1u, num);
-    draw_hud_card(3, "K4 PAT", num, ((sq->cur_pat + 1) * 100) / SCREW_NUM_PATTERNS, COL_MINT);
+    char drm[4];
+    drm[0] = (cs->drums & DRUM_KICK_808) ? 'K' : '-';
+    drm[1] = (cs->drums & DRUM_SNARE)    ? 'S' : '-';
+    drm[2] = (cs->drums & DRUM_HAT_ROLL) ? 'R' : ((cs->drums & DRUM_HAT) ? 'H' : '-');
+    drm[3] = '\0';
+    draw_hud_card(3, "K4 DRM", drm, ((int)(cs->drums & 0x0Fu) * 100) / 15, COL_MINT);
 }
 
 static void draw_screen_env(int cur_bank, const screw_dsp_t *d, const screw_seq_t *sq) {

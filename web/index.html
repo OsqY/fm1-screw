@@ -550,11 +550,22 @@
     </div>
 
     <div class="card" style="margin-top:16px;">
-      <h3>30-Second Chopped &amp; Screwed Recipe</h3>
-      <div class="grid-3" style="margin-top:10px;font-size:.82rem;color:var(--dim);">
-        <div><strong style="color:var(--gold);">Slow the tape:</strong> Turn <code>SCREW</code> down to <code>68%–76%</code> (or tap <code>OCT-</code> / <code>OCT+</code> for <code>±5%</code> gear shifts). Drums slow down and pitch deeper automatically.</div>
-        <div><strong style="color:var(--magenta);">Drop chops &amp; FX:</strong> Turn on <code>PLAY</code>, press slices <code>1..16</code>, and stab <code>CHP2</code>, <code>STUT 1/8</code>, <code>BRAKE</code>, <code>REV</code>, or <code>DROP</code> on the upper keys.</div>
-        <div><strong style="color:var(--mint);">Capture to DAW:</strong> Toggle <code>REC</code> to record live chops into the 16-step pattern, or use <strong>Resample</strong> to bounce the loop onto a juji-synth Pad or Timeline clip.</div>
+      <h3>How to Program Drums &amp; Melodies in the Sequencer</h3>
+      <div class="grid-2" style="margin-top:10px;font-size:.82rem;color:var(--dim);">
+        <div>
+          <strong style="color:var(--mint);">Drums (808 / Snare / Hat):</strong>
+          <ul style="margin:6px 0 0;padding-left:18px;">
+            <li><strong>Live REC:</strong> Press <code>PLAY</code> + <code>REC</code> and tap keys <code>25 (808)</code>, <code>26 (Snare)</code>, <code>27 (Hat)</code> (MIDI <code>60–62</code>) to stamp hits directly into the active step.</li>
+            <li><strong>Step Edit on <code>SEQ</code>:</strong> When stopped, tap keys <code>25–27</code> to toggle Kick / Snare / Hat (`OFF → H → R` roll) on the cursor step, or turn <code>K4 DRM</code> to cycle drum combos. Tap <code>SAVE</code> on <code>SEQ</code> to clear the step.</li>
+          </ul>
+        </div>
+        <div>
+          <strong style="color:var(--gold);">Chromatic Melody Mode (<code>MELO</code>):</strong>
+          <ul style="margin:6px 0 0;padding-left:18px;">
+            <li>Cycle <code>QUANT / MODE</code> (or send MIDI <code>CC 22 = 43–84</code>) to enter <strong>MELO</strong> mode on the active slice (works great with <em>Memphis Bells</em>, <em>G-Funk Lead</em>, <em>Phonk Cowbell</em>, or <em>Trunk Bass</em>).</li>
+            <li>Keys <code>1–16</code> (MIDI <code>36–51</code>) become a chromatic keyboard from <code>0</code> to <code>+15</code> semitones and record per-step pitch right into the 16-step sequencer!</li>
+          </ul>
+        </div>
       </div>
     </div>
   </section>
@@ -756,7 +767,7 @@
     ["CC 7 / 72", "808 Mix / Decay", "Built-in drum level & boom"],
     ["CC 91 / 94 / 93", "Syrup / Echo Fdbk / Time", "Dark stereo tape echo wash"],
     ["CC 18 / 19 / 20 / 21", "Wow / Crunch / Brake / Crackle", "Texture & tape wear"],
-    ["CC 22", "Chop / Song Mode", "0–63 CHOP loop · 64–127 Full-Song Deck"],
+    ["CC 22", "Chop / Melo / Song Mode", "0–42 CHOP · 43–84 MELO (+15st) · 85–127 SONG"],
     ["0xF8 / FA / FC", "MIDI Clock", "24 PPQN sync, Start, Stop"],
   ];
 
@@ -770,7 +781,7 @@
     { name: "K1", type: "PERF ENC", midi: "CC 74", desc: "HOME: Tape LP Warmth · EDIT: Slice Start · ENV: 808 Decay · FX: Brake Speed · SEQ: Step Cursor." },
     { name: "K2", type: "PERF ENC", midi: "CC 17", desc: "HOME: Chop Size · EDIT: Slice End · ENV: 808 Tune · FX: Vinyl Crackle · SEQ: Step Slice." },
     { name: "K3", type: "PERF ENC", midi: "CC 7", desc: "HOME: 808/Drum Mix · EDIT: Slice Pitch (-12..+12) · ENV: Tape Wow · FX: Echo Feedback · SEQ: Step FX." },
-    { name: "K4", type: "PERF ENC", midi: "CC 91", desc: "HOME: Syrup Wash · EDIT: Reverse/Gain · ENV: 12-Bit Crunch · FX: Echo Time · SEQ: Pattern." },
+    { name: "K4", type: "PERF ENC", midi: "CC 91", desc: "HOME: Syrup Wash · EDIT: Reverse/Gain · ENV: 12-Bit Crunch · FX: Echo Time · SEQ: Step Drums (K/S/H/R)." },
   ];
 
   const BUTTONS = [
@@ -783,7 +794,7 @@
     { label: "PLAY", action: "play", desc: "Starts or stops the 16-step Chop & 808 sequencer." },
     { label: "REC", desc: "Arms live overdub recording: slices you tap stamp directly into the active step." },
     { label: "AUTO", desc: "Toggles AUTO-CHOP mode, inserting beat-synced Double-Chop/Stutter fills on beats 3 & 4." },
-    { label: "QUANT", desc: "Cycles 3 modes: CHOP Q:ON (quantized) → CHOP FREE → SONG DECK (continuous full-song playback with 16 cue jumps)." },
+    { label: "QUANT", desc: "Cycles 4 modes: CHOP Q:ON → CHOP FREE → MELO (chromatic 0..+15st keyboard on active slice) → SONG DECK." },
     { label: "WOW", desc: "Enables or bypasses analog tape pitch wow & flutter modulation." },
     { label: "SAVE", desc: "Resets current slice markers to 16 even chops (use WAV/PRST in juji-synth for .fm1s snapshots)." },
     { label: "OCT-", action: "slow", desc: "Drops Screw speed by -5% like shifting a turntable pitch fader down." },

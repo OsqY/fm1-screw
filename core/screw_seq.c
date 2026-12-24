@@ -45,6 +45,10 @@ static void init_starter_patterns(screw_seq_t *sq) {
             sq->patterns[p].steps[s].fx = SFX_NONE;
             sq->patterns[p].steps[s].drums = 0u;
             sq->patterns[p].steps[s].vel = 110u;
+            sq->patterns[p].steps[s].pitch_semi = 0;
+            sq->patterns[p].steps[s].pad[0] = 0u;
+            sq->patterns[p].steps[s].pad[1] = 0u;
+            sq->patterns[p].steps[s].pad[2] = 0u;
         }
     }
 
@@ -271,6 +275,7 @@ void screw_seq_init(screw_seq_t *sq) {
     sq->midi_tick_acc = 0u;
     sq->sample_acc = 0u;
     sq->pending_slice = -1;
+    sq->pending_pitch = 0;
     screw_seq_update_tempo(sq, SCREW_SPEED_DEFAULT);
 }
 
@@ -316,10 +321,11 @@ void screw_seq_trigger_step(screw_seq_t *sq, uint8_t step_idx, screw_dsp_t *d) {
     const screw_step_t *st = &sq->patterns[sq->cur_pat].steps[step_idx & 15u];
 
     if (sq->pending_slice >= 0) {
-        screw_dsp_trigger_slice(d, sq->pending_slice, 118);
+        screw_dsp_trigger_slice_pitched(d, sq->pending_slice, 118, sq->pending_pitch);
         sq->pending_slice = -1;
+        sq->pending_pitch = 0;
     } else if (st->slice >= 0) {
-        screw_dsp_trigger_slice(d, st->slice, st->vel);
+        screw_dsp_trigger_slice_pitched(d, st->slice, st->vel, st->pitch_semi);
     }
 
     if (st->drums != 0u) {

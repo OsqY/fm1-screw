@@ -195,6 +195,26 @@ int main(void) {
     write_ppm("out/home_song.ppm", host_fb());
     printf("[PASS] Full-Song Mode auto-activated (300k samples, 13s+) & cue jump\n");
 
+    /* 10. Live Drum REC & Chromatic Melody Mode (MELO) + SEQ step edit */
+    screw_select_bank(2); /* Memphis Bells */
+    screw_select_pattern(7); /* Free Chop Blank */
+    screw_midi_in(0xB0u, 22u, 64u); /* MELO mode */
+    assert(screw_is_melody_mode() == 1);
+    screw_set_play(1);
+    host_set_buttons(1u << B_REC);
+    screw_step_ms();
+    host_set_buttons(0u);
+    screw_step_ms();
+    screw_midi_in(0x90u, 43u, 120u); /* +7 semitones (fifth) */
+    screw_midi_in(0x90u, 60u, 120u); /* 808 kick recorded */
+    screw_midi_in(0x90u, 61u, 115u); /* Snare recorded */
+    screw_midi_in(0x90u, 62u, 100u); /* Hat recorded */
+    assert(render_energy(2048u) > 200000u);
+    screw_set_screen(SCR_SEQ);
+    screw_step_ms();
+    write_ppm("out/seq_melo.ppm", host_fb());
+    printf("[PASS] Live Drum REC & Chromatic MELO mode (+7 st) verified\n");
+
     printf("[PASS] Exported 240x240 PPM screenshots to out/\n");
     return 0;
 }

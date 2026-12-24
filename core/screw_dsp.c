@@ -28,16 +28,16 @@ int16_t screw_sin_q15(uint8_t phase8) {
     }
 }
 
-/* Pitch ratios for semitones -12..+12 in Q16 (65536 = 1.0x) */
-static const uint32_t SEMI_LUT[25] = {
+/* Pitch ratios for semitones -12..+15 in Q16 (65536 = 1.0x) */
+static const uint32_t SEMI_LUT[28] = {
     32768u, 34716u, 36781u, 38968u, 41285u, 43740u, 46341u, 49097u,
     52016u, 55109u, 58386u, 61858u, 65536u, 69433u, 73562u, 77936u,
     82570u, 87480u, 92682u, 98193u, 104032u, 110218u, 116772u, 123715u,
-    131072u
+    131072u, 138866u, 147123u, 155872u
 };
 
 uint32_t screw_semi_ratio_q16(int32_t semi) {
-    int32_t idx = screw_clamp32(semi + 12, 0, 24);
+    int32_t idx = screw_clamp32(semi + 12, 0, 27);
     return SEMI_LUT[idx];
 }
 
@@ -135,6 +135,9 @@ void screw_dsp_init(screw_dsp_t *d) {
     d->echo_time   = 78;
     d->wow_on      = 1u;
     d->song_mode   = 0u;
+    d->melody_mode = 0u;
+    d->melody_slice = 0u;
+    d->step_pitch_semi = 0;
     d->master_gain = 112u;
     d->active_slice = 0u;
     d->live_fx_mask = 0u;
@@ -185,6 +188,10 @@ void screw_dsp_start_song(screw_dsp_t *d, uint32_t start_pos) {
 }
 
 void screw_dsp_trigger_slice(screw_dsp_t *d, int slice_idx, int vel) {
+    screw_dsp_trigger_slice_pitched(d, slice_idx, vel, 0);
+}
+
+void screw_dsp_trigger_slice_pitched(screw_dsp_t *d, int slice_idx, int vel, int8_t pitch_offset) {
     uint32_t len = screw_samples_active_len();
     if (len == 0u) return;
     int s = screw_clamp32(slice_idx, 0, (int)SCREW_NUM_SLICES - 1);
@@ -193,6 +200,7 @@ void screw_dsp_trigger_slice(screw_dsp_t *d, int slice_idx, int vel) {
     uint32_t en = (sl->end <= len && sl->end > st) ? sl->end : len;
 
     d->active_slice = (uint8_t)s;
+    d->step_pitch_semi = (int8_t)screw_clamp32((int32_t)pitch_offset, -12, 15);
     if (d->song_mode) {
         /* Full-song cue jump: jump to slice start and keep playing across the entire song */
         g_slice_start = 0u;
@@ -287,7 +295,8 @@ void screw_dsp_render_stereo(screw_dsp_t *d,
 
     /* Base varispeed ratio in Q16: 22050/44100 = 0.5x => 32768 at 100% screw */
     int32_t base_inc = (d->screw_pct * 328); /* 100 * 328 = 32800 (~0.5x) */
-    uint32_t semi_r = screw_semi_ratio_q16(d->slices[d->active_slice].pitch_semi);
+    int32_t total_semi = (int32_t)d->slices[d->active_slice].pitch_semi + (int32_t)d->step_pitch_semi;
+    uint32_t semi_r = screw_semi_ratio_q16(total_semi);
     /* Multiply in 32-bit safely: (base_inc >> 4) * (semi_r >> 4) >> 8 */
     uint32_t pitch_inc = ((uint32_t)(base_inc >> 2) * (semi_r >> 6)) >> 8;
     if (half_active) pitch_inc >>= 1;

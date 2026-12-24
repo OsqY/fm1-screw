@@ -31,6 +31,9 @@ typedef struct {
     int32_t echo_time;     /* 0..127 */
     uint8_t wow_on;        /* 0 or 1 */
     uint8_t song_mode;     /* 0 = CHOP loop mode, 1 = SONG full-track deck */
+    uint8_t melody_mode;   /* 1 = chromatic 16-levels keyboard playing melody_slice */
+    uint8_t melody_slice;  /* slice index used in MELO mode (0..15) */
+    int8_t  step_pitch_semi; /* live/sequenced semitone offset (-12..+15) */
     uint8_t master_gain;   /* 0..127 */
 
     /* Slice table */
@@ -54,6 +57,7 @@ void screw_dsp_init(screw_dsp_t *d);
 void screw_dsp_auto_slice(screw_dsp_t *d, uint32_t sample_len);
 void screw_dsp_start_song(screw_dsp_t *d, uint32_t start_pos);
 void screw_dsp_trigger_slice(screw_dsp_t *d, int slice_idx, int vel);
+void screw_dsp_trigger_slice_pitched(screw_dsp_t *d, int slice_idx, int vel, int8_t pitch_offset);
 void screw_dsp_trigger_drum(screw_dsp_t *d, uint32_t drum_mask, int vel);
 void screw_dsp_stop_sample(screw_dsp_t *d);
 void screw_dsp_all_off(screw_dsp_t *d);
