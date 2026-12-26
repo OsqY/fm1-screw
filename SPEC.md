@@ -9,7 +9,7 @@
 - Sample capacity (`SCREW_USER_MAX_SAMPLES`):
   - **FM-1 target**: `65536` samples (`128 KiB` in `.pool` SRAM; ~3.0 s dry / ~4.25 s at 70% screw speed)
   - **Host / `juji-synth` (`SCREW_HOST_LARGE_BUF`)**: `10584000` samples (`8 full minutes` dry @ 22050 Hz / ~10.8 min at 74% screw speed; factory buffer stays `128 KiB`)
-- **Full-Song Mode (`SONG MODE`)**: Auto-activates whenever a user sample exceeds 10 seconds (`220500` samples). Pressing `PLAY` plays the entire track continuously with `MM:SS/MM:SS` timecode; keys `1..16` become click-free **cue jumps** (playback keeps moving forward), keys `17..24` apply live DJ Screw FX, and keys `25..27` trigger 808/Snare/Hat overlays. Cycle manually via `B_SEL` (`CHOP Q:ON` → `CHOP FREE` → `SONG DECK`) or MIDI `CC 22`.
+- **Full-Song Mode (`SONG MODE`)**: Auto-activates whenever a user sample exceeds 10 seconds (`220500` samples). Pressing `PLAY` plays the entire track continuously with `MM:SS/MM:SS` timecode; keys `1..16` become click-free **cue jumps** (playback keeps moving forward), keys `17..24` apply live DJ Screw FX, and keys `25..27` trigger 808/Snare/Hat overlays. Cycle manually via `B_SEL` (`CHOP Q:ON` → `CHOP FREE` → `MELO` → `SONG DECK`) or MIDI `CC 22`.
 - Slip / stutter ring buffer: `22050` samples (`44.1 KiB` in `.pool`)
 - Stereo Tape Echo delay lines: `L = 16384`, `R = 12288` samples (`57.3 KiB` in `.pool`)
 - Strictly fixed-size static storage: **zero heap allocation**, **zero `double`**, **zero 64-bit divisions**.
@@ -72,7 +72,7 @@
 - `B_ARP`: Toggle `AUTO-CHOP` (automatic beat-synced chops on beats 3 & 4)
 - `B_SEL`: Cycle mode: `CHOP Q:ON` → `CHOP FREE` → `MELO` (chromatic `0..+15 st` keyboard on active slice) → `SONG DECK`
 - `B_LFO`: Toggle Tape Wow/Flutter modulation
-- `B_SAVE`: Snapshot / reset current pattern
+- `B_SAVE`: Auto-slice active sample into 16 equal chops (on `SEQ` screen: clears cursor step)
 - `B_OCTDN` / `B_OCTUP`: Shift Screw speed `-5%` / `+5%`
 
 ## MIDI Mapping
@@ -116,4 +116,4 @@ Compact deterministic snapshot (< 4 KiB):
 - Version: `uint16_t` (`1`)
 - Payload size: `uint16_t`
 - Checksum: `uint32_t` (FNV-1a 32-bit over payload)
-- Payload: all global params, 16 slice configs, 8 patterns (16 steps each), active bank/pattern/screen indices.
+- Payload: all global params, 16 slice configs, 16 patterns (16 steps each), active bank/pattern/screen indices (`2,668` bytes total).

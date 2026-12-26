@@ -54,6 +54,10 @@
   }
   a { color: var(--gold); text-decoration: none; }
   a:hover { text-decoration: underline; }
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, .dropzone:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
 
   /* Top Nav */
   nav {
@@ -485,21 +489,21 @@
       <div class="deck-controls">
         <div class="slider-row">
           <span style="color:var(--gold);font-weight:700;">SCREW</span>
-          <input id="screwSlider" type="range" min="50" max="125" value="74" />
+          <input id="screwSlider" type="range" min="50" max="125" value="74" aria-label="Screw speed percentage" />
           <span id="screwReadout" style="min-width:46px;text-align:right;color:var(--text);">74%</span>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;">
-          <button class="btn small primary" data-scr="HOME">HOME</button>
-          <button class="btn small" data-scr="EDIT">EDIT</button>
-          <button class="btn small" data-scr="SEQ">SEQ</button>
-          <button class="btn small" data-scr="ENV">ENV</button>
-          <button class="btn small" data-scr="FX">FX</button>
-          <button class="btn small" data-scr="GLO">GLO</button>
+          <button class="btn small primary" data-scr="HOME" aria-pressed="true">HOME</button>
+          <button class="btn small" data-scr="EDIT" aria-pressed="false">EDIT</button>
+          <button class="btn small" data-scr="SEQ" aria-pressed="false">SEQ</button>
+          <button class="btn small" data-scr="ENV" aria-pressed="false">ENV</button>
+          <button class="btn small" data-scr="FX" aria-pressed="false">FX</button>
+          <button class="btn small" data-scr="GLO" aria-pressed="false">GLO</button>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;">
           <button class="btn small mag" id="heroFxChop">Hold DOUBLE CHOP</button>
           <button class="btn small mag" id="heroFxBrake">Hold TAPE BRAKE</button>
-          <button class="btn small mint" id="heroPlayBtn">PLAY</button>
+          <button class="btn small mint" id="heroPlayBtn" aria-pressed="true">PLAY</button>
         </div>
       </div>
     </div>
@@ -588,7 +592,7 @@
         <div class="keys-grid" id="hwKeys"></div>
       </div>
 
-      <aside class="inspector" id="inspector">
+      <aside class="inspector" id="inspector" aria-live="polite">
         <div class="label">CONTROL INSPECTOR</div>
         <h3 id="inspName">HOME Button</h3>
         <div style="margin-bottom:10px;"><span class="pill vio" id="inspType">BUTTON</span> <span class="pill" id="inspMidi">SCR_HOME</span></div>
@@ -610,7 +614,7 @@
         <span class="pill">METHOD A · NO REBUILD</span>
         <h3 style="margin-top:10px;">Import / Export <code>.fm1s</code> Snapshots</h3>
         <p style="font-size:.82rem;color:var(--dim);">
-          Every snapshot stores your Screw %, all FX/808/Tape knobs, all 16 slice trims/pitches/reverses, active bank, and all 16 sequencer patterns (<code>1,640</code> bytes with FNV-1a checksum).
+          Every snapshot stores your Screw %, all FX/808/Tape knobs, all 16 slice trims/pitches/reverses, active bank, and all 16 sequencer patterns (<code>2,668</code> bytes with FNV-1a checksum).
         </p>
         <ol style="font-size:.82rem;color:var(--text);padding-left:18px;margin:8px 0 0;">
           <li>Tap <code>WAV / PRST</code> in SCREW-1 inside juji-synth.</li>
@@ -641,9 +645,9 @@
       Runs 100% locally in your browser (nothing leaves your computer). Drop any audio file to preview how it sounds <strong>Chopped &amp; Screwed</strong> at <code>50%–125%</code> speed, chop its 16 slices live, and export a normalized <code>22050 Hz</code> mono file ready for <strong>juji-synth</strong> or <strong>FM-1 hardware</strong>.
     </p>
     <div class="card">
-      <div id="dropzone" class="dropzone">
+      <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Upload audio file for chopping and conversion">
         <strong>Drop a .WAV / .MP3 / .OGG / .FLAC file here</strong> or click to browse<br />
-        <span id="labStatus" style="font-size:.76rem;color:var(--dim);">No file loaded yet — or click “Generate Demo Purple Chord” below.</span>
+        <span id="labStatus" aria-live="polite" style="font-size:.76rem;color:var(--dim);">No file loaded yet — or click “Generate Demo Purple Chord” below.</span>
         <input id="fileInput" type="file" accept="audio/*" hidden />
       </div>
       <div class="lab-toolbar" style="margin-top:12px;">
@@ -653,7 +657,7 @@
         <button class="btn small" id="labStopBtn">STOP</button>
         <label style="font-size:.74rem;color:var(--dim);margin-left:auto;">
           Export Cap:
-          <select id="capSelect" style="background:#0e0419;color:var(--text);border:1px solid var(--border);border-radius:4px;padding:4px 6px;font-family:var(--mono);">
+          <select id="capSelect" aria-label="Export sample length cap" style="background:#0e0419;color:var(--text);border:1px solid var(--border);border-radius:4px;padding:4px 6px;font-family:var(--mono);">
             <option value="10584000">Full Song — juji-synth (8 min / 10.5M)</option>
             <option value="262144">Short Loop (11.9s / 262k)</option>
             <option value="65536">FM-1 Hardware (3.0s / 65k)</option>
@@ -673,7 +677,7 @@
   <!-- REFERENCE -->
   <section id="reference">
     <h2>5. Complete Reference</h2>
-    <input id="refSearch" class="search" type="search" placeholder="Filter patterns, banks, MIDI notes, CCs..." />
+    <input id="refSearch" class="search" type="search" aria-label="Filter reference tables" placeholder="Filter patterns, banks, MIDI notes, CCs..." />
     <div class="grid-2">
       <div class="card">
         <h3>16 Starter Patterns (Program Change 0–15)</h3>
@@ -977,7 +981,7 @@
       drawHudCard(0, "K1 STP", String(stepIdx + 1), (stepIdx + 1) * 6, COL.gold);
       drawHudCard(1, "K2 SLC", String((stepIdx & 7) + 1), 50, COL.violet);
       drawHudCard(2, "K3 FX", "--", 0, COL.magenta);
-      drawHudCard(3, "K4 PAT", "1", 6, COL.mint);
+      drawHudCard(3, "K4 DRM", "KSH", 60, COL.mint);
     } else if (curScr === "ENV") {
       ctx.fillStyle = COL.panel; ctx.fillRect(6, 32, 228, 136);
       ctx.strokeStyle = COL.border; ctx.strokeRect(6.5, 32.5, 227, 135);
@@ -1029,12 +1033,17 @@
   document.querySelectorAll("[data-scr]").forEach(btn => {
     btn.addEventListener("click", () => {
       curScr = btn.dataset.scr;
-      document.querySelectorAll("[data-scr]").forEach(b => b.classList.toggle("primary", b === btn));
+      document.querySelectorAll("[data-scr]").forEach(b => {
+        const active = b === btn;
+        b.classList.toggle("primary", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
     });
   });
   document.getElementById("heroPlayBtn").addEventListener("click", (e) => {
     isPlaying = !isPlaying;
     e.target.textContent = isPlaying ? "PLAY" : "STOP";
+    e.target.setAttribute("aria-pressed", String(isPlaying));
   });
   const bindHold = (id, label) => {
     const el = document.getElementById(id);
@@ -1264,6 +1273,12 @@
   const dz = document.getElementById("dropzone");
   const fi = document.getElementById("fileInput");
   dz.onclick = () => fi.click();
+  dz.onkeydown = (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      fi.click();
+    }
+  };
   dz.ondragover = (e) => { e.preventDefault(); dz.classList.add("drag"); };
   dz.ondragleave = () => dz.classList.remove("drag");
   dz.ondrop = (e) => { e.preventDefault(); dz.classList.remove("drag"); if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); };
@@ -1273,6 +1288,10 @@
     try {
       const ac = ensureAudio();
       const ab = await ac.decodeAudioData(await file.arrayBuffer());
+      if (!ab || ab.length === 0) {
+        document.getElementById("labStatus").textContent = "Decoded audio file is empty.";
+        return;
+      }
       const cap = Number(document.getElementById("capSelect").value);
       const mono = resampleTo22050Mono(ab, cap);
       const base = file.name.replace(/\.[^.]+$/, "").toUpperCase().replace(/[^A-Z0-9_]/g, "_").slice(0, 16) || "USER";

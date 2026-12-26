@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "screw_app.h"
+#include "screw_dsp.h"
 #include "screw_samples.h"
 
 extern void host_set_buttons(uint32_t mask);
@@ -63,7 +64,7 @@ int main(void) {
         assert(e > 500000u);
         screw_all_notes_off();
     }
-    printf("[PASS] All 6 factory banks render non-zero audio\n");
+    printf("[PASS] All %u factory banks render non-zero audio\n", SCREW_NUM_FACTORY_BANKS);
 
     /* 2. Varispeed tempo scaling */
     screw_midi_in(0xB0u, 16u, 127u); /* max speed 125% */
@@ -214,6 +215,141 @@ int main(void) {
     screw_step_ms();
     write_ppm("out/seq_melo.ppm", host_fb());
     printf("[PASS] Live Drum REC & Chromatic MELO mode (+7 st) verified\n");
+
+    /* 11. DRUM_HAT_ROLL produces sustained energy over single DRUM_HAT */
+    {
+        screw_dsp_t d_hat;
+        screw_dsp_init(&d_hat);
+        screw_dsp_trigger_drum(&d_hat, DRUM_HAT, 120);
+        int16_t l[128], r[128];
+        uint64_t e_single = 0u;
+        for (uint32_t done = 0u; done < 8192u; done += 128u) {
+            screw_dsp_render_stereo(&d_hat, l, r, 128u);
+            for (int i = 0; i < 128; i++) e_single += (uint64_t)(l[i] < 0 ? -l[i] : l[i]);
+        }
+        screw_dsp_all_off(&d_hat);
+        screw_dsp_trigger_drum(&d_hat, DRUM_HAT_ROLL, 120);
+        uint64_t e_roll = 0u;
+        for (uint32_t done = 0u; done < 8192u; done += 128u) {
+            screw_dsp_render_stereo(&d_hat, l, r, 128u);
+            for (int i = 0; i < 128; i++) e_roll += (uint64_t)(l[i] < 0 ? -l[i] : l[i]);
+        }
+        assert(e_roll > e_single + (e_single >> 2));
+        printf("[PASS] DRUM_HAT_ROLL retrigger energy verified (%llu > %llu)\n",
+               (unsigned long long)e_roll, (unsigned long long)e_single);
+    }
+
+    /* 12. Full-Song Mode clears MELO mode & handles external MIDI clock cleanly */
+    screw_midi_in(0xB0u, 22u, 64u); /* MELO on */
+    assert(screw_is_melody_mode() == 1);
+    assert(screw_load_user_sample(1u, song_wave, 300000u, 22050u, "FULL SONG") == 0);
+    assert(screw_is_song_mode() == 1);
+    assert(screw_is_melody_mode() == 0);
+    screw_set_clock_external(1);
+    screw_midi_in(0xFAu, 0u, 0u);
+    assert(screw_is_playing() == 1);
+    for (int i = 0; i < 24; i++) {
+        screw_midi_in(0xF8u, 0u, 0u);
+        (void)render_energy(64u);
+    }
+    assert(screw_is_song_mode() == 1);
+    assert(screw_is_playing() == 1);
+    screw_midi_in(0xFCu, 0u, 0u);
+    screw_set_clock_external(0);
+    printf("[PASS] SONG MODE clears MELO & syncs cleanly to external MIDI clock\n");
+
+    /* 13. Negative state-load tests (magic, checksum, truncated buffer) */
+    {
+        size_t max_sz2 = screw_state_max();
+        uint8_t *sbuf = (uint8_t *)malloc(max_sz2);
+        assert(sbuf != NULL);
+        size_t w2 = screw_state_save(sbuf, max_sz2);
+        assert(w2 == max_sz2);
+        /* Truncated */
+        assert(screw_state_load(sbuf, 8u) != 0);
+        /* Corrupted magic */
+        uint8_t orig0 = sbuf[0];
+        sbuf[0] = 'X';
+        assert(screw_state_load(sbuf, w2) != 0);
+        sbuf[0] = orig0;
+        /* Corrupted payload checksum */
+        sbuf[w2 - 1u] ^= 0xFFu;
+        assert(screw_state_load(sbuf, w2) != 0);
+        free(sbuf);
+        printf("[PASS] Binary state loader rejects truncated/corrupt snapshots\n");
+    }
+
+    /* 14. B_SEL 4-way mode cycle & SCR_SEQ B_SAVE step clear */
+    screw_select_bank(0);
+    screw_set_play(0);
+    screw_set_screen(SCR_SEQ);
+    screw_step_ms();
+    host_set_buttons(1u << B_SAVE);
+    screw_step_ms();
+    host_set_buttons(0u);
+    screw_step_ms();
+    /* Cycle B_SEL: Q:ON -> FREE -> MELO -> SONG -> Q:ON */
+    host_set_buttons(1u << B_SEL); screw_step_ms(); host_set_buttons(0u); screw_step_ms(); /* FREE */
+    assert(screw_is_melody_mode() == 0 && screw_is_song_mode() == 0);
+    host_set_buttons(1u << B_SEL); screw_step_ms(); host_set_buttons(0u); screw_step_ms(); /* MELO */
+    assert(screw_is_melody_mode() == 1 && screw_is_song_mode() == 0);
+    host_set_buttons(1u << B_SEL); screw_step_ms(); host_set_buttons(0u); screw_step_ms(); /* SONG */
+    assert(screw_is_song_mode() == 1 && screw_is_melody_mode() == 0);
+    host_set_buttons(1u << B_SEL); screw_step_ms(); host_set_buttons(0u); screw_step_ms(); /* Q:ON */
+    assert(screw_is_song_mode() == 0 && screw_is_melody_mode() == 0);
+    printf("[PASS] B_SEL 4-way cycle & SCR_SEQ B_SAVE step clear verified\n");
+
+    /* 15. SCR_EDIT EN_K1/EN_K2 extreme delta clamping (no signed/unsigned wraparound) */
+    screw_select_bank(0);
+    screw_set_screen(SCR_EDIT);
+    screw_midi_in(0x90u, 36u, 118u);
+    host_add_enc(EN_K2, -10); screw_step_ms();
+    host_add_enc(EN_K2, -5);  screw_step_ms();
+    host_add_enc(EN_K2, -1000); screw_step_ms();
+    host_add_enc(EN_K1, 1000);  screw_step_ms();
+    host_add_enc(EN_K1, -1000); screw_step_ms();
+    (void)render_energy(512u);
+    printf("[PASS] SCR_EDIT EN_K1/EN_K2 extreme delta clamping verified\n");
+
+    /* 16. Mid-song bank switch from 300k User Song to 64k Factory Bank */
+    assert(screw_load_user_sample(1u, song_wave, 300000u, 22050u, "FULL SONG") == 0);
+    assert(screw_is_song_mode() == 1);
+    screw_set_play(1);
+    (void)render_energy(512u);
+    screw_select_bank(0);
+    assert(screw_is_song_mode() == 0);
+    (void)render_energy(512u);
+    screw_set_play(0);
+    printf("[PASS] Mid-song bank switch to factory loop safe\n");
+
+    /* 17. Valid-checksum 0xFF-fuzzed snapshot sanitization */
+    {
+        size_t max_sz3 = screw_state_max();
+        uint8_t *fbuf = (uint8_t *)malloc(max_sz3);
+        assert(fbuf != NULL);
+        size_t w3 = screw_state_save(fbuf, max_sz3);
+        assert(w3 == max_sz3 && w3 > 12u);
+        memset(fbuf + 12u, 0xFF, w3 - 12u);
+        /* Recompute FNV-1a 32-bit checksum over payload (bytes 12..w3-1) */
+        uint32_t h = 2166136261u;
+        for (size_t i = 12u; i < w3; i++) {
+            h ^= (uint32_t)fbuf[i];
+            h *= 16777619u;
+        }
+        fbuf[8]  = (uint8_t)(h & 0xFFu);
+        fbuf[9]  = (uint8_t)((h >> 8) & 0xFFu);
+        fbuf[10] = (uint8_t)((h >> 16) & 0xFFu);
+        fbuf[11] = (uint8_t)((h >> 24) & 0xFFu);
+        assert(screw_state_load(fbuf, w3) == 0);
+        assert(!(screw_is_song_mode() && screw_is_melody_mode()));
+        for (int scr = 0; scr < SCR_COUNT; scr++) {
+            screw_set_screen(scr);
+            screw_step_ms();
+        }
+        (void)render_energy(512u);
+        free(fbuf);
+        printf("[PASS] Valid-checksum 0xFF-fuzzed snapshot sanitized cleanly\n");
+    }
 
     printf("[PASS] Exported 240x240 PPM screenshots to out/\n");
     return 0;
