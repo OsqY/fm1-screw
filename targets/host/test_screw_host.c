@@ -351,6 +351,74 @@ int main(void) {
         printf("[PASS] Valid-checksum 0xFF-fuzzed snapshot sanitized cleanly\n");
     }
 
+    /* 18. Transient + zero-crossing auto-slice mode (CC 23) */
+    {
+        static int16_t trans_buf[16384];
+        memset(trans_buf, 0, sizeof(trans_buf));
+        /* Place sharp transient bursts offset +240 samples past even boundaries */
+        for (int b = 1; b < 16; b++) {
+            uint32_t onset = (uint32_t)(b * 1024 + 192);
+            for (uint32_t k = 0u; k < 256u && onset + k < 16384u; k++) {
+                int32_t env = (int32_t)(28000 - (int32_t)(k * 90u));
+                trans_buf[onset + k] = (int16_t)((k & 4u) ? env : -env);
+            }
+        }
+        screw_dsp_t d_tr;
+        screw_dsp_init(&d_tr);
+        screw_dsp_auto_slice_ex(&d_tr, trans_buf, 16384u, 0u);
+        uint32_t even_s1 = d_tr.slices[1].start;
+        screw_dsp_auto_slice_ex(&d_tr, trans_buf, 16384u, 1u);
+        assert(d_tr.slices[1].start != even_s1);
+        /* Boundary should stay strictly monotonic across all 16 slices */
+        for (int i = 0; i < 16; i++) {
+            assert(d_tr.slices[i].end > d_tr.slices[i].start);
+            if (i > 0) assert(d_tr.slices[i].start >= d_tr.slices[i - 1].end);
+        }
+        screw_midi_in(0xB0u, 23u, 127u);
+        assert(screw_slice_mode() == 1);
+        screw_midi_in(0xB0u, 23u, 0u);
+        assert(screw_slice_mode() == 0);
+        printf("[PASS] Transient + zero-crossing auto-slice mode verified\n");
+    }
+
+    /* 19. Stem-style Sample Mute (CC 24) & Drum Mute (CC 25) */
+    {
+        screw_select_bank(0);
+        screw_set_play(0);
+        screw_all_notes_off();
+        screw_midi_in(0xB0u, 91u, 0u); /* syrup echo off for dry stem isolation */
+        screw_midi_in(0xB0u, 24u, 0u);
+        screw_midi_in(0xB0u, 25u, 0u);
+        assert(screw_is_sample_muted() == 0 && screw_is_drum_muted() == 0);
+
+        /* Both muted -> silence */
+        screw_midi_in(0xB0u, 24u, 127u);
+        screw_midi_in(0xB0u, 25u, 127u);
+        assert(screw_is_sample_muted() == 1 && screw_is_drum_muted() == 1);
+        screw_midi_in(0x90u, 36u, 120u);
+        screw_midi_in(0x90u, 60u, 120u);
+        uint32_t e_both_muted = render_energy(1024u);
+
+        /* Sample unmuted, drums muted -> audible */
+        screw_midi_in(0xB0u, 24u, 0u);
+        screw_midi_in(0x90u, 36u, 120u);
+        uint32_t e_smp_only = render_energy(1024u);
+
+        /* Drums unmuted, sample muted -> audible */
+        screw_midi_in(0xB0u, 24u, 127u);
+        screw_midi_in(0xB0u, 25u, 0u);
+        screw_midi_in(0x90u, 60u, 120u);
+        uint32_t e_drm_only = render_energy(1024u);
+
+        /* Restore defaults */
+        screw_midi_in(0xB0u, 24u, 0u);
+        screw_midi_in(0xB0u, 25u, 0u);
+        screw_midi_in(0xB0u, 91u, 56u);
+        assert(e_smp_only > e_both_muted + 50000u);
+        assert(e_drm_only > e_both_muted + 50000u);
+        printf("[PASS] Stem-style Sample Mute (CC 24) & Drum Mute (CC 25) verified\n");
+    }
+
     printf("[PASS] Exported 240x240 PPM screenshots to out/\n");
     return 0;
 }

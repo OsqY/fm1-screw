@@ -94,6 +94,9 @@
   - `CC 20`: Brake Speed
   - `CC 21`: Vinyl Crackle
   - `CC 22`: Mode (`0..42` = CHOP loop mode, `43..84` = MELO chromatic keyboard mode, `85..127` = SONG full-track deck mode)
+  - `CC 23`: Slice Mode (`0..63` = `EVEN`, `64..127` = `TRANSIENT` + zero-crossing snap)
+  - `CC 24`: Sample Mute (`0..63` = ON, `64..127` = MUTE sample chopper while drums/echo ring)
+  - `CC 25`: Drum Mute (`0..63` = ON, `64..127` = MUTE 808/snare/hat layer)
 - System Realtime: `0xF8` (24 PPQN clock), `0xFA` (Start), `0xFC` (Stop)
 
 ## 240×240 Visual Palette — Houston Purple Tape
@@ -116,4 +119,4 @@ Compact deterministic snapshot (< 4 KiB):
 - Version: `uint16_t` (`1`)
 - Payload size: `uint16_t`
 - Checksum: `uint32_t` (FNV-1a 32-bit over payload)
-- Payload: all global params, 16 slice configs, 16 patterns (16 steps each), active bank/pattern/screen indices (`2,668` bytes total).
+- Payload: all global params, 16 slice configs, 16 patterns (16 steps each), active bank/pattern/screen/mode/slice-mode/mute indices (`2,672` bytes total).

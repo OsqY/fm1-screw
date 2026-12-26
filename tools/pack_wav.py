@@ -1,18 +1,27 @@
 #!/usr/bin/env python3
-"""Convert an 8/16/24-bit mono/stereo WAV file into SCREW-1 FM-1 format.
+"""Convert a WAV/RF64 file (PCM 8/16/24/32-bit, IEEE float 32-bit, or EXTENSIBLE) into SCREW-1 FM-1 format.
 
 Outputs either a C header (.h) containing a 22050 Hz mono int16_t array
 (capped at 65536 samples for FM-1 .pool SRAM) or a raw little-endian .scw file.
 Uses Python 3 stdlib only.
 """
 import argparse
+import math
 import os
 import struct
 import sys
-import wave
 
 TARGET_SR = 22050
 MAX_FM1_SAMPLES = 65536
+
+GUID_PCM = bytes([
+    0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x10, 0x00,
+    0x80, 0x00, 0x00, 0xAA, 0x00, 0x38, 0x9B, 0x71,
+])
+GUID_IEEE_FLOAT = bytes([
+    0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x10, 0x00,
+    0x80, 0x00, 0x00, 0xAA, 0x00, 0x38, 0x9B, 0x71,
+])
 
 
 def sanitize_c_symbol(name: str) -> str:
@@ -26,47 +35,147 @@ def sanitize_c_symbol(name: str) -> str:
     return sym
 
 
+def _decode_sample_i16(raw: bytes, off: int, audio_fmt: int, bits: int) -> int:
+    if audio_fmt == 3 and bits == 32:
+        f = struct.unpack_from("<f", raw, off)[0]
+        if not math.isfinite(f):
+            return 0
+        f = max(-1.0, min(1.0, f))
+        return max(-32767, min(32767, int(f * 32767.0)))
+    if audio_fmt == 1:
+        if bits == 8:
+            return (raw[off] - 128) * 256
+        if bits == 16:
+            return struct.unpack_from("<h", raw, off)[0]
+        if bits == 24:
+            v = raw[off] | (raw[off + 1] << 8) | (raw[off + 2] << 16)
+            if v & 0x800000:
+                v -= 0x1000000
+            return v >> 8
+        if bits == 32:
+            v = struct.unpack_from("<i", raw, off)[0]
+            return v >> 16
+    raise ValueError(f"Unsupported audio format ({audio_fmt}) / bit depth ({bits}-bit)")
+
+
 def decode_wav_mono(path: str):
-    with wave.open(path, "rb") as w:
-        ch = w.getnchannels()
-        sw = w.getsampwidth()
-        sr = w.getframerate()
-        nframes = w.getnframes()
-        if ch < 1:
+    file_size = os.path.getsize(path)
+    if file_size < 12:
+        raise ValueError("WAV file is too small")
+
+    with open(path, "rb") as f:
+        riff = f.read(12)
+        if len(riff) != 12 or riff[8:12] != b"WAVE":
+            raise ValueError("Not a RIFF/RF64 WAVE file")
+        is_rf64 = riff[:4] == b"RF64"
+        if riff[:4] not in (b"RIFF", b"RF64"):
+            raise ValueError("Unsupported container header (expected RIFF or RF64)")
+
+        audio_fmt = 0
+        ch = 0
+        sr = 0
+        block_align = 0
+        bits = 0
+        have_fmt = False
+        have_data = False
+        data_pos = 0
+        data_bytes = 0
+        rf64_data_size = None
+
+        while not have_data:
+            hdr = f.read(8)
+            if len(hdr) < 8:
+                break
+            chunk_id = hdr[:4]
+            chunk_size = struct.unpack("<I", hdr[4:8])[0]
+            payload_pos = f.tell()
+            padded_size = chunk_size + (chunk_size & 1)
+
+            if chunk_id == b"ds64" and is_rf64:
+                if chunk_size < 24 or chunk_size > file_size - payload_pos:
+                    raise ValueError("Invalid ds64 chunk size")
+                ds = f.read(24)
+                if len(ds) != 24:
+                    raise ValueError("Truncated ds64 chunk")
+                _, rf64_data_size, _ = struct.unpack("<QQQ", ds)
+                extra = padded_size - 24
+                if extra > 0:
+                    if extra > file_size - (payload_pos + 24):
+                        raise ValueError("Truncated ds64 padding")
+                    f.seek(extra, os.SEEK_CUR)
+            elif chunk_id == b"fmt ":
+                if chunk_size < 16 or chunk_size > file_size - payload_pos:
+                    raise ValueError("Invalid fmt chunk size")
+                fmt = f.read(16)
+                if len(fmt) != 16:
+                    raise ValueError("Truncated fmt chunk")
+                audio_fmt, ch, sr, _, block_align, bits = struct.unpack("<HHIIHH", fmt)
+                consumed = 16
+                if audio_fmt == 0xFFFE:
+                    if chunk_size < 40 or 40 > file_size - payload_pos:
+                        raise ValueError("Invalid WAVE_FORMAT_EXTENSIBLE fmt chunk")
+                    ext = f.read(24)
+                    if len(ext) != 24:
+                        raise ValueError("Truncated WAVE_FORMAT_EXTENSIBLE fmt chunk")
+                    consumed = 40
+                    sub_guid = ext[8:24]
+                    if sub_guid == GUID_PCM:
+                        audio_fmt = 1
+                    elif sub_guid == GUID_IEEE_FLOAT:
+                        audio_fmt = 3
+                    else:
+                        raise ValueError("Unsupported WAVE_FORMAT_EXTENSIBLE SubFormat GUID")
+                extra = padded_size - consumed
+                if extra > 0:
+                    if extra > file_size - (payload_pos + consumed):
+                        raise ValueError("Truncated fmt chunk extra bytes")
+                    f.seek(extra, os.SEEK_CUR)
+                have_fmt = True
+            elif chunk_id == b"data":
+                data_pos = payload_pos
+                if is_rf64 and chunk_size == 0xFFFFFFFF and rf64_data_size is not None:
+                    data_bytes = min(rf64_data_size, file_size - data_pos)
+                else:
+                    data_bytes = min(chunk_size, file_size - data_pos)
+                have_data = True
+            else:
+                if padded_size > file_size - payload_pos:
+                    raise ValueError(f"Chunk {chunk_id!r} exceeds file size")
+                f.seek(padded_size, os.SEEK_CUR)
+
+        if not have_fmt or not have_data:
+            raise ValueError("Missing fmt or data chunk")
+        if ch < 1 or ch > 8:
             raise ValueError(f"Invalid channel count: {ch}")
         if sr < 1:
             raise ValueError(f"Invalid sample rate: {sr}")
-        if nframes < 1:
-            raise ValueError("WAV file contains no audio frames")
-        raw = w.readframes(nframes)
+        if not ((audio_fmt == 1 and bits in (8, 16, 24, 32)) or (audio_fmt == 3 and bits == 32)):
+            raise ValueError(f"Unsupported sample format {audio_fmt} / {bits}-bit")
 
+        bytes_per_sample = bits // 8
+        min_stride = ch * bytes_per_sample
+        stride = block_align if block_align >= min_stride else min_stride
+        if stride <= 0 or stride > 64:
+            raise ValueError(f"Invalid frame stride: {stride}")
+
+        total_frames = data_bytes // stride
+        if total_frames < 1:
+            raise ValueError("WAV file contains no audio frames")
+
+        f.seek(data_pos, os.SEEK_SET)
+        raw = f.read(total_frames * stride)
+
+    actual_frames = len(raw) // stride
     samples = []
-    if sw == 1:
-        for i in range(0, len(raw) - ch + 1, ch):
-            acc = sum((raw[i + c] - 128) * 256 for c in range(ch))
-            samples.append(acc // ch)
-    elif sw == 2:
-        n_vals = (len(raw) // (2 * ch)) * ch
-        vals = struct.unpack(f"<{n_vals}h", raw[: n_vals * 2])
-        for i in range(0, n_vals, ch):
-            samples.append(sum(vals[i : i + ch]) // ch)
-    elif sw == 3:
-        stride = 3 * ch
-        for i in range(0, len(raw) - stride + 1, stride):
-            acc = 0
-            for c in range(ch):
-                b = raw[i + c * 3 : i + c * 3 + 3]
-                v = b[0] | (b[1] << 8) | (b[2] << 16)
-                if v & 0x800000:
-                    v -= 0x1000000
-                acc += v >> 8
-            samples.append(acc // ch)
-    else:
-        raise ValueError(f"Unsupported sample width: {sw * 8}-bit")
+    for fr in range(actual_frames):
+        base = fr * stride
+        acc = 0
+        for c in range(ch):
+            acc += _decode_sample_i16(raw, base + c * bytes_per_sample, audio_fmt, bits)
+        samples.append(max(-32768, min(32767, acc // ch)))
 
     if not samples:
         raise ValueError("WAV file contains no complete audio frames")
-
     return samples, sr
 
 
@@ -125,8 +234,8 @@ def write_scw(path: str, name: str, pcm):
 
 
 def main():
-    p = argparse.ArgumentParser(description="Pack a WAV file for SCREW-1")
-    p.add_argument("input", help="Input .wav file")
+    p = argparse.ArgumentParser(description="Pack a WAV/RF64 file for SCREW-1")
+    p.add_argument("input", help="Input .wav/.rf64 file")
     p.add_argument("-o", "--output", required=True, help="Output .h or .scw file")
     p.add_argument("--name", default="USER", help="Display name / C symbol prefix")
     p.add_argument("--max-samples", type=int, default=MAX_FM1_SAMPLES)

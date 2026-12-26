@@ -614,7 +614,7 @@
         <span class="pill">METHOD A · NO REBUILD</span>
         <h3 style="margin-top:10px;">Import / Export <code>.fm1s</code> Snapshots</h3>
         <p style="font-size:.82rem;color:var(--dim);">
-          Every snapshot stores your Screw %, all FX/808/Tape knobs, all 16 slice trims/pitches/reverses, active bank, and all 16 sequencer patterns (<code>2,668</code> bytes with FNV-1a checksum).
+          Every snapshot stores your Screw %, all FX/808/Tape knobs, all 16 slice trims/pitches/reverses, active bank, and all 16 sequencer patterns (<code>2,672</code> bytes with FNV-1a checksum).
         </p>
         <ol style="font-size:.82rem;color:var(--text);padding-left:18px;margin:8px 0 0;">
           <li>Tap <code>WAV / PRST</code> in SCREW-1 inside juji-synth.</li>
@@ -634,6 +634,18 @@
           Or pack custom samples for FM-1 hardware flash/headers using:<br />
           <code>python3 tools/pack_wav.py loop.wav -o loop.h --name my_loop --normalize</code>
         </p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <span class="pill vio">CLIENT-SIDE · FNV-1a VERIFIED</span>
+      <h3 style="margin-top:8px;">Inspect Any <code>.fm1s</code> Preset Snapshot</h3>
+      <div id="fm1sDrop" class="dropzone" role="button" tabindex="0" aria-label="Load a .fm1s binary preset snapshot to inspect" style="margin-top:10px;padding:16px;">
+        <strong>Drop a <code>.fm1s</code> file here</strong> or click to browse (runs 100% locally)
+        <input id="fm1sInput" type="file" accept=".fm1s,application/octet-stream" hidden />
+      </div>
+      <div id="fm1sOut" aria-live="polite" style="margin-top:12px;font-size:.8rem;color:var(--dim);">
+        No snapshot loaded yet.
       </div>
     </div>
   </section>
@@ -666,6 +678,9 @@
       </div>
       <canvas id="labWave" width="1080" height="120"></canvas>
       <div class="slice-strip" id="sliceStrip"></div>
+      <div style="font-size:.73rem;color:var(--dim);margin-top:8px;font-family:var(--mono);">
+        QWERTY: <code>1–8</code> Slices 1–8 · <code>A S D F G H J K</code> Slices 9–16 · <code>C</code> Double Chop · <code>B</code> Tape Brake · <code>Esc</code> Stop
+      </div>
       <div class="lab-toolbar" style="margin-top:16px;">
         <button class="btn primary" id="dlWavBtn" disabled>Download Normalized .WAV (juji-synth)</button>
         <button class="btn" id="dlHeaderBtn" disabled>Download C Header (.h)</button>
@@ -772,6 +787,8 @@
     ["CC 91 / 94 / 93", "Syrup / Echo Fdbk / Time", "Dark stereo tape echo wash"],
     ["CC 18 / 19 / 20 / 21", "Wow / Crunch / Brake / Crackle", "Texture & tape wear"],
     ["CC 22", "Chop / Melo / Song Mode", "0–42 CHOP · 43–84 MELO (+15st) · 85–127 SONG"],
+    ["CC 23", "Slice Mode", "0–63 EVEN · 64–127 TRANSIENT + zero-crossing"],
+    ["CC 24 / 25", "Sample / Drum Mute", "Stem-style mutes (0–63 ON · 64–127 MUTE)"],
     ["0xF8 / FA / FC", "MIDI Clock", "24 PPQN sync, Start, Stop"],
   ];
 
@@ -1227,11 +1244,175 @@
     drawLabWave(idx);
   }
 
+  const SLICE_KEYS = ["1","2","3","4","5","6","7","8","A","S","D","F","G","H","J","K"];
   for (let i = 0; i < 16; i++) {
     const p = document.createElement("button");
-    p.className = "slice-pad"; p.textContent = String(i + 1);
+    p.className = "slice-pad";
+    p.dataset.slice = String(i);
+    p.textContent = `${i + 1} (${SLICE_KEYS[i]})`;
+    p.style.fontSize = ".62rem";
     p.onclick = () => playSlice(i);
     sliceStrip.appendChild(p);
+  }
+
+  function flashPad(idx) {
+    const pad = sliceStrip.querySelector(`[data-slice="${idx}"]`);
+    if (!pad) return;
+    pad.style.borderColor = "#f2c14e";
+    pad.style.background = "rgba(184,76,255,.35)";
+    setTimeout(() => {
+      pad.style.borderColor = "";
+      pad.style.background = "";
+    }, 180);
+  }
+
+  document.addEventListener("keydown", (e) => {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target && e.target.isContentEditable)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key.toUpperCase();
+    const sIdx = SLICE_KEYS.indexOf(k);
+    if (sIdx >= 0 && labBuf) {
+      e.preventDefault();
+      playSlice(sIdx);
+      flashPad(sIdx);
+    } else if (k === "C" && labBuf) {
+      e.preventDefault();
+      document.getElementById("labChopBtn").click();
+    } else if (k === "B" && labBuf) {
+      e.preventDefault();
+      playSlice(0, true);
+    } else if (e.key === "Escape") {
+      stopLab();
+    }
+  });
+
+  /* ---- .fm1s Binary Preset Snapshot Inspector ---- */
+  function fnv1a32(bytes, start, end) {
+    let h = 0x811c9dc5;
+    for (let i = start; i < end; i++) {
+      h ^= bytes[i];
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  function readAscii(bytes, off, maxLen) {
+    let s = "";
+    for (let i = 0; i < maxLen; i++) {
+      const c = bytes[off + i];
+      if (!c) break;
+      s += String.fromCharCode(c);
+    }
+    return s;
+  }
+
+  const fm1sDrop = document.getElementById("fm1sDrop");
+  const fm1sInput = document.getElementById("fm1sInput");
+  const fm1sOut = document.getElementById("fm1sOut");
+  fm1sDrop.onclick = () => fm1sInput.click();
+  fm1sDrop.onkeydown = (e) => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fm1sInput.click(); }
+  };
+  fm1sDrop.ondragover = (e) => { e.preventDefault(); fm1sDrop.classList.add("drag"); };
+  fm1sDrop.ondragleave = () => fm1sDrop.classList.remove("drag");
+  fm1sDrop.ondrop = (e) => {
+    e.preventDefault();
+    fm1sDrop.classList.remove("drag");
+    if (e.dataTransfer.files[0]) inspectFm1s(e.dataTransfer.files[0]);
+  };
+  fm1sInput.onchange = (e) => {
+    if (e.target.files[0]) inspectFm1s(e.target.files[0]);
+  };
+
+  async function inspectFm1s(file) {
+    try {
+      const buf = new Uint8Array(await file.arrayBuffer());
+      if (buf.length < 12) {
+        fm1sOut.textContent = "Invalid file: smaller than 12-byte SCW1 header.";
+        return;
+      }
+      const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+      const magic = String.fromCharCode(buf[0], buf[1], buf[2], buf[3]);
+      const ver = dv.getUint16(4, true);
+      const plLen = dv.getUint16(6, true);
+      const storedCsum = dv.getUint32(8, true);
+      if (magic !== "SCW1" || ver !== 1 || 12 + plLen > buf.length) {
+        fm1sOut.textContent = `Invalid snapshot header (magic=${magic}, version=${ver}, payload=${plLen}, file=${buf.length}).`;
+        return;
+      }
+      const calcCsum = fnv1a32(buf, 12, 12 + plLen);
+      const csumOk = calcCsum === storedCsum;
+      const p = 12;
+      const screwPct = dv.getInt32(p + 0, true);
+      const tapeLp = dv.getInt32(p + 4, true);
+      const drumMix = dv.getInt32(p + 12, true);
+      const syrupMix = dv.getInt32(p + 16, true);
+      const curBank = buf[p + 54];
+      const curPat = buf[p + 55];
+      const songMode = buf[p + 59];
+      const meloMode = buf[p + 60];
+      const sliceMode = buf[p + 62];
+      const smpMute = buf[p + 63];
+      const drmMute = buf[p + 64];
+      const modeLabel = songMode ? "SONG" : (meloMode ? "MELO" : "CHOP");
+      const bankLabel = (BANKS[curBank] && BANKS[curBank][1]) ? BANKS[curBank][1] : `BANK ${curBank}`;
+      const patLabel = (PATTERNS[curPat] && PATTERNS[curPat][1]) ? PATTERNS[curPat][1] : `PAT ${curPat}`;
+
+      /* 16 slices start at p + 68 (12 bytes each: u32 start, u32 end, i8 pitch, u8 gain, u8 rev, u8 pad) */
+      const sliceBase = p + 68;
+      let sliceRows = "";
+      if (12 + plLen >= sliceBase + 192) {
+        for (let i = 0; i < 16; i++) {
+          const o = sliceBase + i * 12;
+          const st = dv.getUint32(o, true);
+          const en = dv.getUint32(o + 4, true);
+          const pit = dv.getInt8(o + 8);
+          const rev = buf[o + 10] ? "REV" : "FWD";
+          sliceRows += `<tr><td style="color:var(--gold)">S${i + 1}</td><td>${st}</td><td>${en}</td><td>${pit >= 0 ? "+" + pit : pit}</td><td>${rev}</td></tr>`;
+        }
+      }
+
+      /* Patterns start after 16 slices (offset +260): each pattern is 20 name + 2 bpm + 16*8 steps = 150 bytes */
+      const patBase = sliceBase + 192;
+      let patSummary = "";
+      const po = patBase + curPat * 150;
+      if (curPat < 16 && po + 150 <= 12 + plLen) {
+        const pn = readAscii(buf, po, 20) || patLabel;
+        const bpm = dv.getUint16(po + 20, true);
+        let stepsHtml = "";
+        for (let s = 0; s < 16; s++) {
+          const so = po + 22 + s * 8;
+          const sl = dv.getInt8(so);
+          const dr = buf[so + 2];
+          const tags = [];
+          if (dr & 1) tags.push("K");
+          if (dr & 2) tags.push("S");
+          if (dr & 8) tags.push("R"); else if (dr & 4) tags.push("H");
+          stepsHtml += `<span style="display:inline-block;padding:3px 6px;margin:2px;border-radius:4px;border:1px solid var(--border);font-family:var(--mono);font-size:.7rem;color:${sl >= 0 ? "var(--text)" : "var(--dim)"};">${s + 1}:${sl >= 0 ? sl + 1 : "--"}${tags.length ? "/" + tags.join("") : ""}</span>`;
+        }
+        patSummary = `<div style="margin-top:8px;"><strong style="color:var(--gold);">${pn}</strong> (${bpm} BPM base)<div style="margin-top:4px;">${stepsHtml}</div></div>`;
+      }
+
+      fm1sOut.innerHTML = `
+        <div style="margin-bottom:8px;">
+          <span class="pill ${csumOk ? "" : "mag"}">${csumOk ? "VALID FNV-1a" : "CHECKSUM MISMATCH"}</span>
+          <span class="pill vio">${modeLabel}</span>
+          <span class="pill">${sliceMode ? "TRANSIENT" : "EVEN"}</span>
+          ${smpMute ? '<span class="pill mag">SMP MUTED</span>' : ""}
+          ${drmMute ? '<span class="pill mag">DRM MUTED</span>' : ""}
+        </div>
+        <div style="color:var(--text);font-family:var(--mono);font-size:.78rem;">
+          File: ${file.name} (${buf.length} B) · Screw: <strong>${screwPct}%</strong> · Bank: <strong>${bankLabel}</strong> · Pattern: <strong>${patLabel}</strong> · Tape: ${tapeLp} · 808: ${drumMix} · Syrup: ${syrupMix}
+        </div>
+        ${patSummary}
+        <details style="margin-top:10px;"><summary style="cursor:pointer;color:var(--gold);">Show 16 Slice Trims</summary>
+          <div class="table-wrap" style="margin-top:6px;"><table><thead><tr><th>Slice</th><th>Start</th><th>End</th><th>Pitch</th><th>Dir</th></tr></thead><tbody>${sliceRows}</tbody></table></div>
+        </details>
+      `;
+    } catch (err) {
+      fm1sOut.textContent = "Failed to inspect .fm1s: " + err.message;
+    }
   }
 
   function setLabLoaded(buf, name) {
