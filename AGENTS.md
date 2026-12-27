@@ -32,3 +32,12 @@ Si un dato no está en estas fuentes, detente y pregunta en lugar de inventar re
 4. Prueba e integra el módulo `screw` en `juji-synth` (audición, secuenciación, resample y carga de WAV personalizados).
 5. Si generas `.fwsc`, pruébalo en `fm1-emu` (contemplando `uc25hq80` y `p25q80`).
 6. Nunca ejecutes comandos de flasheo automático al hardware real ni calcules direcciones de flash a mano.
+
+## Declarative UI Copy & Zero-Abbreviation Standard (`declarative-ui-copy`)
+Never assume the user knows internal code terminology, developer shorthand, or truncated labels. Every user-facing string (240×240 OLED, Android/Compose UI, Web Guide, CLI help, and error messages) must explain what it is or what it does through plain, declarative language:
+1. **Ban Cryptic Abbreviations**: Never expose developer shorthand (`Cfg`, `Ctx`, `Env`, `Del`, `Src`, `Dst`, `Mgr`, `Auth`, `Init`, `Val`, `Param`, `Prop`, `Btn`, `Msg`, `Err`, `Req`, `Res`, `Dir`, `Pkg`, `Repo`, `Sync`, `Prev`, `Curr`) in labels, headers, buttons, table columns, CLI help, or notifications. Write the full, plain word instead.
+2. **Use Declarative, Action-Oriented Labels**: Buttons, menu items, and commands must state the exact action and target using a clear verb (e.g., `Load song into User Slot 1`, `Import preset file (.fm1s)`).
+3. **Make State, Progress, and Errors Self-Explanatory**: Status indicators and errors must tell the user what happened and what they can do next—never dump raw codes or cryptic abbreviations alone.
+4. **Handling Tight Space (240×240 OLED, Mobile)**: Choose a shorter plain-English word (`Edit`, `Steps`, `Drums`, `Banks`, `Brake`, `Slice`) instead of arbitrary truncations; pair compact indicators with full declarative labels in tooltips, status hints, or companion UI.
+5. **Allowed Exceptions**: Universally understood formats/units (`JSON`, `CSV`, `WAV`, `MP3`, `M4A`, `OGG`, `FLAC`, `MIDI`, `BPM`, `Hz`, `ms`, `KB`, `MB`, `OK`, `USB`), plus short CLI flags (`-o`) only when paired with a full long flag (`--output`) and plain `--help` description.
+6. **Verify Before Finishing**: Scan modified user-facing strings to confirm zero leaked internal variable names/abbreviations, clear action labels, and helpful error/empty states.

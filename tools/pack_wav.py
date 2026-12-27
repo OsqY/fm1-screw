@@ -61,15 +61,15 @@ def _decode_sample_i16(raw: bytes, off: int, audio_fmt: int, bits: int) -> int:
 def decode_wav_mono(path: str):
     file_size = os.path.getsize(path)
     if file_size < 12:
-        raise ValueError("WAV file is too small")
+        raise ValueError("Audio file is too small to be a valid WAV or RF64 file.")
 
     with open(path, "rb") as f:
         riff = f.read(12)
         if len(riff) != 12 or riff[8:12] != b"WAVE":
-            raise ValueError("Not a RIFF/RF64 WAVE file")
+            raise ValueError("Unsupported file: expected a RIFF or RF64 WAVE audio file.")
         is_rf64 = riff[:4] == b"RF64"
         if riff[:4] not in (b"RIFF", b"RF64"):
-            raise ValueError("Unsupported container header (expected RIFF or RF64)")
+            raise ValueError("Unsupported container header: expected RIFF or RF64.")
 
         audio_fmt = 0
         ch = 0
@@ -93,30 +93,30 @@ def decode_wav_mono(path: str):
 
             if chunk_id == b"ds64" and is_rf64:
                 if chunk_size < 24 or chunk_size > file_size - payload_pos:
-                    raise ValueError("Invalid ds64 chunk size")
+                    raise ValueError("Invalid RF64 size header (ds64). Re-export the file as standard WAV.")
                 ds = f.read(24)
                 if len(ds) != 24:
-                    raise ValueError("Truncated ds64 chunk")
+                    raise ValueError("Truncated RF64 size header (ds64).")
                 _, rf64_data_size, _ = struct.unpack("<QQQ", ds)
                 extra = padded_size - 24
                 if extra > 0:
                     if extra > file_size - (payload_pos + 24):
-                        raise ValueError("Truncated ds64 padding")
+                        raise ValueError("Truncated RF64 size header padding.")
                     f.seek(extra, os.SEEK_CUR)
             elif chunk_id == b"fmt ":
                 if chunk_size < 16 or chunk_size > file_size - payload_pos:
-                    raise ValueError("Invalid fmt chunk size")
+                    raise ValueError("Invalid WAV format header. Re-export as standard PCM or 32-bit float WAV.")
                 fmt = f.read(16)
                 if len(fmt) != 16:
-                    raise ValueError("Truncated fmt chunk")
+                    raise ValueError("Truncated WAV format header.")
                 audio_fmt, ch, sr, _, block_align, bits = struct.unpack("<HHIIHH", fmt)
                 consumed = 16
                 if audio_fmt == 0xFFFE:
                     if chunk_size < 40 or 40 > file_size - payload_pos:
-                        raise ValueError("Invalid WAVE_FORMAT_EXTENSIBLE fmt chunk")
+                        raise ValueError("Invalid extensible WAV format header.")
                     ext = f.read(24)
                     if len(ext) != 24:
-                        raise ValueError("Truncated WAVE_FORMAT_EXTENSIBLE fmt chunk")
+                        raise ValueError("Truncated extensible WAV format header.")
                     consumed = 40
                     sub_guid = ext[8:24]
                     if sub_guid == GUID_PCM:
@@ -124,11 +124,11 @@ def decode_wav_mono(path: str):
                     elif sub_guid == GUID_IEEE_FLOAT:
                         audio_fmt = 3
                     else:
-                        raise ValueError("Unsupported WAVE_FORMAT_EXTENSIBLE SubFormat GUID")
+                        raise ValueError("Unsupported extensible WAV subformat (only PCM and IEEE float are supported).")
                 extra = padded_size - consumed
                 if extra > 0:
                     if extra > file_size - (payload_pos + consumed):
-                        raise ValueError("Truncated fmt chunk extra bytes")
+                        raise ValueError("Truncated WAV format extension.")
                     f.seek(extra, os.SEEK_CUR)
                 have_fmt = True
             elif chunk_id == b"data":
@@ -234,21 +234,44 @@ def write_scw(path: str, name: str, pcm):
 
 
 def main():
-    p = argparse.ArgumentParser(description="Pack a WAV/RF64 file for SCREW-1")
-    p.add_argument("input", help="Input .wav/.rf64 file")
-    p.add_argument("-o", "--output", required=True, help="Output .h or .scw file")
-    p.add_argument("--name", default="USER", help="Display name / C symbol prefix")
-    p.add_argument("--max-samples", type=int, default=MAX_FM1_SAMPLES)
-    p.add_argument("--normalize", action="store_true", help="Peak-normalize audio")
+    p = argparse.ArgumentParser(
+        description="Convert a WAV or RF64 audio file into SCREW-1 FM-1 format (22050 Hz mono)."
+    )
+    p.add_argument("input", help="Path to the input WAV or RF64 audio file")
+    p.add_argument(
+        "-o",
+        "--output",
+        required=True,
+        help="Output file path (.h C header for firmware builds or .scw sample pack)",
+    )
+    p.add_argument(
+        "--name",
+        default="USER",
+        help="Sample display name and C array symbol prefix (default: USER)",
+    )
+    p.add_argument(
+        "--max-samples",
+        type=int,
+        default=MAX_FM1_SAMPLES,
+        help=f"Maximum number of output samples at 22050 Hz (default: {MAX_FM1_SAMPLES})",
+    )
+    p.add_argument(
+        "--normalize",
+        action="store_true",
+        help="Normalize peak volume before writing the output file",
+    )
     args = p.parse_args()
 
     if args.max_samples <= 0:
-        p.error("--max-samples must be > 0")
+        p.error("--max-samples must be greater than 0")
 
     samples, sr = decode_wav_mono(args.input)
     out = resample_linear(samples, sr, TARGET_SR, args.max_samples)
     if not out:
-        print("Error: output PCM is empty after resampling", file=sys.stderr)
+        print(
+            "Error: Output audio is empty after resampling. Check that the input file contains audio.",
+            file=sys.stderr,
+        )
         return 1
     if args.normalize:
         out = normalize_peak(out)
